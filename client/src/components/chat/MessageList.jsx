@@ -19,6 +19,7 @@ function formatSize(bytes) {
 
 function FileMessage({ msg, isMine, onFilePreview }) {
   const [downloading, setDownloading] = useState(false)
+  const uploading = msg.uploading
 
   const handleDownload = async (e) => {
     e.stopPropagation()
@@ -34,60 +35,77 @@ function FileMessage({ msg, isMine, onFilePreview }) {
 
   const isImage = msg.fileType === 'image'
 
+  const handlePreview = () => {
+    if (uploading) return
+    onFilePreview?.({
+      _id: msg.fileRef,
+      fileUrl: msg.fileUrl,
+      fileName: msg.fileName,
+      fileType: msg.fileType,
+      fileSize: msg.fileSize,
+      mimeType: msg.mimeType,
+    })
+  }
+
   return (
-    <div
-      className="cursor-pointer"
-      onClick={() => onFilePreview?.({
-        _id: msg.fileRef,
-        fileUrl: msg.fileUrl,
-        fileName: msg.fileName,
-        fileType: msg.fileType,
-        fileSize: msg.fileSize,
-        mimeType: msg.mimeType,
-      })}
-    >
+    <div className={uploading ? '' : 'cursor-pointer'} onClick={handlePreview}>
       {isImage ? (
-        <div className="rounded-lg overflow-hidden mb-1 max-w-[260px]">
+        <div className="relative rounded-xl overflow-hidden mb-1 max-w-[260px]">
           <img
-            src={msg.fileUrl}
+            src={uploading ? msg.localUrl : msg.fileUrl}
             alt={msg.fileName}
             className="w-full h-auto object-cover"
             loading="lazy"
           />
-        </div>
-      ) : (
-        <div className={`flex items-center gap-2.5 p-2 rounded-lg mb-1 ${
-          isMine ? 'bg-white/15' : 'bg-black/5'
-        }`}>
-          <span className="text-2xl shrink-0">{FILE_ICONS[msg.fileType] || '📁'}</span>
-          <div className="flex-1 min-w-0">
-            <p className={`text-sm font-medium truncate ${isMine ? 'text-white' : 'text-gray-800'}`}>
-              {msg.fileName}
-            </p>
-            <p className={`text-xs ${isMine ? 'text-white/60' : 'text-gray-400'}`}>
-              {formatSize(msg.fileSize)}
-            </p>
-          </div>
-          <button
-            onClick={handleDownload}
-            disabled={downloading}
-            className={`p-1.5 rounded-full shrink-0 transition ${
-              isMine
-                ? 'hover:bg-white/20 text-white/70 hover:text-white'
-                : 'hover:bg-black/10 text-gray-400 hover:text-gray-600'
-            } disabled:opacity-40`}
-          >
-            {downloading ? (
-              <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+          {uploading && (
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <svg className="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
-            ) : (
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-            )}
-          </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className={`flex items-center gap-2.5 p-2 rounded-xl mb-1 ${
+          isMine ? 'bg-bg/10' : 'bg-white/5'
+        }`}>
+          <span className="text-2xl shrink-0">{FILE_ICONS[msg.fileType] || '📁'}</span>
+          <div className="flex-1 min-w-0">
+            <p className={`text-sm font-medium truncate ${isMine ? 'text-bg' : 'text-ink'}`}>
+              {msg.fileName}
+            </p>
+            <p className={`text-xs ${isMine ? 'text-bg/60' : 'text-ink-faint'}`}>
+              {formatSize(msg.fileSize)}
+            </p>
+          </div>
+          {uploading ? (
+            <svg className="w-4 h-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+            </svg>
+          ) : (
+            <button
+              onClick={handleDownload}
+              disabled={downloading}
+              className={`p-1.5 rounded-full shrink-0 transition ${
+                isMine
+                  ? 'hover:bg-black/10 text-bg/60 hover:text-bg'
+                  : 'hover:bg-white/10 text-ink-faint hover:text-ink'
+              } disabled:opacity-40`}
+            >
+              {downloading ? (
+                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+              )}
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -147,7 +165,8 @@ export default function MessageList({ messages, onLoadOlder, hasMore, loadingOld
 
   if (messages.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">
+      <div className="flex-1 flex flex-col items-center justify-center gap-2 text-ink-faint text-sm">
+        <span className="text-4xl">💬</span>
         No messages yet. Start the conversation!
       </div>
     )
@@ -156,7 +175,7 @@ export default function MessageList({ messages, onLoadOlder, hasMore, loadingOld
   return (
     <div ref={containerRef} className="flex-1 overflow-y-auto p-4 space-y-3">
       {loadingOlder && (
-        <div className="text-center py-2 text-xs text-gray-400">Loading older messages...</div>
+        <div className="text-center py-2 text-xs text-ink-faint">Loading older messages...</div>
       )}
       {messages.map((msg) => {
         const isMine = msg.sender?._id === user?._id
@@ -165,21 +184,21 @@ export default function MessageList({ messages, onLoadOlder, hasMore, loadingOld
             <div
               className={`max-w-[75%] rounded-2xl px-4 py-2 ${
                 isMine
-                  ? 'bg-indigo-600 text-white rounded-br-md'
-                  : 'bg-gray-100 text-gray-900 rounded-bl-md'
+                  ? 'bg-accent text-bg rounded-br-md'
+                  : 'bg-surface-soft text-ink rounded-bl-md border border-line'
               }`}
             >
               {!isMine && (
-                <p className="text-xs font-medium text-indigo-600 mb-0.5">{msg.sender?.name}</p>
+                <p className="text-xs font-medium text-accent mb-0.5">{msg.sender?.name}</p>
               )}
               {(msg.type === 'file' || msg.type === 'image') ? (
                 <FileMessage msg={msg} isMine={isMine} onFilePreview={onFilePreview} />
               ) : msg.type === 'code' ? (
-                <pre className="text-sm bg-black/10 rounded p-2 overflow-x-auto">{msg.content}</pre>
+                <pre className="text-sm bg-black/20 rounded-lg p-2 overflow-x-auto">{msg.content}</pre>
               ) : (
                 <p className="text-sm">{msg.content}</p>
               )}
-              <p className={`text-xs mt-1 ${isMine ? 'text-white/60' : 'text-gray-400'}`}>
+              <p className={`text-xs mt-1 ${isMine ? 'text-bg/60' : 'text-ink-faint'}`}>
                 {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>

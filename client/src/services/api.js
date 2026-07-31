@@ -29,6 +29,11 @@ export const authAPI = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
   getMe: () => api.get('/auth/me'),
+  updateMe: (data) => api.patch('/auth/me', data),
+  uploadAvatar: (formData) => api.post('/auth/me/avatar', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  }),
+  changePassword: (data) => api.post('/auth/change-password', data),
 }
 
 export const roomAPI = {

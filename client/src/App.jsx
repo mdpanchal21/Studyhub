@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
-import Navbar from './components/common/Navbar'
+import AppShell from './components/layout/AppShell'
 import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
 import Room from './pages/Room'
@@ -23,18 +23,23 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      {user && <Navbar />}
-      <main className={user ? 'px-6 lg:px-8 py-6' : ''}>
+      {user ? (
+        <AppShell>
+          <Routes>
+            <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/roadmap" element={<ProtectedRoute><Roadmap /></ProtectedRoute>} />
+            <Route path="/room/:id" element={<ProtectedRoute><Room /></ProtectedRoute>} />
+            <Route path="/join/:inviteCode" element={<JoinByLink />} />
+            <Route path="/flashcards" element={<ProtectedRoute><Flashcards /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          </Routes>
+        </AppShell>
+      ) : (
         <Routes>
           <Route path="/auth" element={user ? <Navigate to="/" /> : <Auth />} />
-          <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/roadmap" element={<ProtectedRoute><Roadmap /></ProtectedRoute>} />
-          <Route path="/room/:id" element={<ProtectedRoute><Room /></ProtectedRoute>} />
-          <Route path="/join/:inviteCode" element={<JoinByLink />} />
-          <Route path="/flashcards" element={<ProtectedRoute><Flashcards /></ProtectedRoute>} />
-          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="*" element={<Navigate to="/auth" />} />
         </Routes>
-      </main>
+      )}
     </div>
   )
 }

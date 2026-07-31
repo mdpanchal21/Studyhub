@@ -9,12 +9,15 @@ export default function Pagination({ page, totalPages, onPageChange }) {
 
   for (let i = start; i <= end; i++) pages.push(i)
 
+  const navBtn =
+    'px-3 py-1.5 text-sm rounded-lg border border-line bg-surface text-ink-muted hover:bg-surface-hover hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition'
+
   return (
     <div className="flex items-center justify-center gap-1 mt-6">
       <button
         onClick={() => onPageChange(page - 1)}
         disabled={page <= 1}
-        className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+        className={navBtn}
       >
         Prev
       </button>
@@ -23,11 +26,11 @@ export default function Pagination({ page, totalPages, onPageChange }) {
         <>
           <button
             onClick={() => onPageChange(1)}
-            className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition"
+            className={navBtn}
           >
             1
           </button>
-          {start > 2 && <span className="px-1 text-gray-400">...</span>}
+          {start > 2 && <span className="px-1 text-ink-faint">...</span>}
         </>
       )}
 
@@ -37,8 +40,8 @@ export default function Pagination({ page, totalPages, onPageChange }) {
           onClick={() => onPageChange(p)}
           className={`px-3 py-1.5 text-sm rounded-lg border transition ${
             p === page
-              ? 'border-indigo-600 bg-indigo-600 text-white'
-              : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
+              ? 'border-accent bg-accent text-bg font-semibold'
+              : 'border-line bg-surface text-ink-muted hover:bg-surface-hover hover:text-ink'
           }`}
         >
           {p}
@@ -47,10 +50,10 @@ export default function Pagination({ page, totalPages, onPageChange }) {
 
       {end < totalPages && (
         <>
-          {end < totalPages - 1 && <span className="px-1 text-gray-400">...</span>}
+          {end < totalPages - 1 && <span className="px-1 text-ink-faint">...</span>}
           <button
             onClick={() => onPageChange(totalPages)}
-            className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition"
+            className={navBtn}
           >
             {totalPages}
           </button>
@@ -60,7 +63,7 @@ export default function Pagination({ page, totalPages, onPageChange }) {
       <button
         onClick={() => onPageChange(page + 1)}
         disabled={page >= totalPages}
-        className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+        className={navBtn}
       >
         Next
       </button>

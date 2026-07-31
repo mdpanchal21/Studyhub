@@ -333,23 +333,57 @@ export default function Room() {
     }
   }, [id])
 
-  const handleSendFile = useCallback(async (fileData) => {
+  const handleSendFile = useCallback(async (file) => {
     const socket = getSocket()
+    const currentUser = userRef.current
+    const tempId = `temp-${Date.now()}`
+    const isImage = file.type.startsWith('image/')
+
+    const optimisticMsg = {
+      _id: tempId,
+      type: 'file',
+      content: file.name,
+      sender: { _id: currentUser._id, name: currentUser.name },
+      createdAt: new Date().toISOString(),
+      uploading: true,
+      fileName: file.name,
+      fileSize: file.size,
+      fileType: isImage ? 'image' : 'document',
+      mimeType: file.type,
+      localUrl: isImage ? URL.createObjectURL(file) : null,
+    }
+
+    setMessages((prev) => [...prev, optimisticMsg])
+
     try {
-      const res = await messageAPI.send(id, {
-        content: fileData.fileName,
+      const formData = new FormData()
+      formData.append('file', file)
+      const uploadRes = await fileAPI.upload(id, formData)
+      const uploaded = uploadRes.data.file
+
+      const msgRes = await messageAPI.send(id, {
+        content: uploaded.fileName,
         type: 'file',
-        fileRef: fileData.fileRef,
-        fileUrl: fileData.fileUrl,
-        fileName: fileData.fileName,
-        fileSize: fileData.fileSize,
-        fileType: fileData.fileType,
-        mimeType: fileData.mimeType,
+        fileRef: uploaded._id,
+        fileUrl: uploaded.fileUrl,
+        fileName: uploaded.fileName,
+        fileSize: uploaded.fileSize,
+        fileType: uploaded.fileType,
+        mimeType: uploaded.mimeType,
       })
-      setMessages((prev) => [...prev, res.data.message])
-      socket?.emit('broadcast-message', { roomId: id, message: res.data.message })
+
+      setMessages((prev) => {
+        const hasReal = prev.some((m) => m._id === msgRes.data.message._id)
+        if (hasReal) return prev.filter((m) => m._id !== tempId)
+        return prev.map((m) => (m._id === tempId ? msgRes.data.message : m))
+      })
+
+      socket?.emit('broadcast-message', { roomId: id, message: msgRes.data.message })
+
+      if (optimisticMsg.localUrl) URL.revokeObjectURL(optimisticMsg.localUrl)
     } catch {
-      toast.error('Failed to send file message')
+      setMessages((prev) => prev.filter((m) => m._id !== tempId))
+      toast.error('Failed to send file')
     }
   }, [id])
 
@@ -565,34 +599,34 @@ export default function Room() {
   }
 
   if (loading) return (
-    <div className="flex gap-6 h-[calc(100vh-6rem)]">
-      <div className="flex-1 min-w-0 flex flex-col bg-white rounded-xl shadow-sm border">
-        <div className="border-b px-4 py-3">
+    <div className="flex flex-col lg:flex-row gap-4 lg:h-[calc(100vh-6.5rem)]">
+      <div className="flex-1 min-w-0 flex flex-col card overflow-hidden">
+        <div className="border-b border-line px-5 py-4">
           <div className="flex gap-6">
-            <Skeleton height={32} width={80} />
-            <Skeleton height={32} width={80} />
-            <Skeleton height={32} width={80} />
-            <Skeleton height={32} width={120} />
+            <Skeleton height={32} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
+            <Skeleton height={32} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
+            <Skeleton height={32} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
+            <Skeleton height={32} width={120} baseColor="#3A3531" highlightColor="#4A4440" />
           </div>
         </div>
         <div className="flex-1 p-4 space-y-4">
-          <Skeleton height={60} />
-          <Skeleton height={60} />
-          <Skeleton height={60} />
-          <Skeleton height={60} />
+          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
         </div>
       </div>
-      <div className="w-80 space-y-4">
-        <div className="bg-white rounded-xl shadow-sm border p-4">
-          <Skeleton height={24} width="60%" className="mb-2" />
-          <Skeleton height={14} width={80} />
+      <div className="w-full lg:w-80 space-y-4">
+        <div className="card card-body">
+          <Skeleton height={24} width="60%" className="mb-2" baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={14} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
         </div>
-        <div className="bg-white rounded-xl shadow-sm border p-4 space-y-3">
-          <Skeleton height={16} width={100} />
-          <Skeleton height={32} />
+        <div className="card card-body space-y-3">
+          <Skeleton height={16} width={100} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={32} baseColor="#3A3531" highlightColor="#4A4440" />
         </div>
-        <div className="bg-white rounded-xl shadow-sm border p-4">
-          <Skeleton height={32} />
+        <div className="card card-body">
+          <Skeleton height={32} baseColor="#3A3531" highlightColor="#4A4440" />
         </div>
       </div>
     </div>
@@ -614,41 +648,31 @@ export default function Room() {
   const pendingCount = pendingRequests.length
 
   return (
-    <div className="flex gap-6 h-[calc(100vh-6rem)]">
-      <div className="flex-1 min-w-0 flex flex-col bg-white rounded-xl shadow-sm border">
-        <div className="border-b px-4">
-          <div className="flex items-center justify-between">
-            <div className="flex gap-6">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`py-3 text-sm font-medium border-b-2 transition relative ${
-                    activeTab === tab.key
-                      ? 'text-indigo-600 border-indigo-600'
-                      : 'text-gray-500 border-transparent hover:text-gray-700'
-                  }`}
-                >
-                  {tab.label}
-                  {tab.key === 'members' && pendingCount > 0 && (
-                    <span className="absolute -top-1 -right-4 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center">
-                      {pendingCount}
-                    </span>
-                  )}
-                </button>
-              ))}
+    <div className="flex flex-col lg:flex-row gap-4 lg:h-[calc(100vh-6.5rem)]">
+      <div className="flex-1 min-w-0 flex flex-col card overflow-hidden">
+        {/* Room header */}
+        <div className="border-b border-line px-5 pt-4">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h2 className="text-lg font-bold text-ink truncate">{room.name}</h2>
+                {room.topic && <span className="badge-accent">{room.topic}</span>}
+              </div>
+              {room.description && (
+                <p className="text-xs text-ink-muted mt-0.5 line-clamp-1">{room.description}</p>
+              )}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 shrink-0">
               {roomSession?.active && (
-                <span className="text-xs text-green-600 font-medium flex items-center gap-1">
-                  <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                <span className="badge-success">
+                  <span className="w-1.5 h-1.5 bg-success rounded-full animate-pulse" />
                   {formatTime(sessionTimer)}
                 </span>
               )}
               {isAdmin && (
                 <button
                   onClick={() => setShowDeactivateConfirm(true)}
-                  className="text-xs px-2.5 py-1 bg-red-100 text-red-600 rounded hover:bg-red-200 font-medium"
+                  className="btn-danger btn-sm"
                 >
                   Deactivate
                 </button>
@@ -659,28 +683,46 @@ export default function Room() {
                     navigator.clipboard.writeText(`${window.location.origin}/join/${room.inviteCode}`)
                     toast.success('Invite link copied!')
                   }}
-                  className="text-xs text-gray-400 hover:text-indigo-600"
+                  className="btn-secondary btn-sm font-mono"
                 >
                   #{room.inviteCode}
                 </button>
-                <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-[10px] px-2 py-1 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none">
+                <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-surface text-ink text-[10px] px-2 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none border border-line">
                   Copy invite link
                 </span>
               </span>
             </div>
+          </div>
+
+          {/* Tabs */}
+          <div className="flex mt-3 overflow-x-auto">
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`tab ${activeTab === tab.key ? 'tab-active' : 'tab-inactive'}`}
+              >
+                {tab.label}
+                {tab.key === 'members' && pendingCount > 0 && (
+                  <span className="bg-danger text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center">
+                    {pendingCount}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
         </div>
 
         <div className="flex-1 flex flex-col overflow-hidden">
           {activeTab === 'chat' && (
             <>
-          <MessageList
-            messages={messages}
-            onLoadOlder={loadOlderMessages}
-            hasMore={hasMoreMessages}
-            loadingOlder={loadingOlder}
-            onFilePreview={setFilePreview}
-          />
+              <MessageList
+                messages={messages}
+                onLoadOlder={loadOlderMessages}
+                hasMore={hasMoreMessages}
+                loadingOlder={loadingOlder}
+                onFilePreview={setFilePreview}
+              />
               <TypingIndicator users={typingUsers} />
               <MessageInput onSend={handleSendMessage} onTyping={handleTyping} roomId={id} onSendFile={handleSendFile} />
             </>
@@ -714,7 +756,7 @@ export default function Room() {
                 <input
                   type="text"
                   placeholder="Generate flashcards for a topic..."
-                  className="flex-1 px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="input flex-1"
                   id="flashcardTopic"
                   disabled={generatingFlashcards}
                   onKeyDown={(e) => {
@@ -740,25 +782,21 @@ export default function Room() {
                       toast.error('Generation failed')
                     }
                   }}
-                  className={`px-4 py-2 rounded-lg text-sm flex items-center gap-2 ${
-                    generatingFlashcards
-                      ? 'bg-indigo-400 text-white cursor-not-allowed'
-                      : 'bg-indigo-600 text-white hover:bg-indigo-700'
-                  }`}
+                  className={`btn-primary ${generatingFlashcards ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                   {generatingFlashcards && (
-                    <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="w-3 h-3 border-2 border-bg border-t-transparent rounded-full animate-spin" />
                   )}
                   {generatingFlashcards ? 'Generating...' : 'AI Generate'}
                 </button>
               </div>
               {generatingFlashcards && flashcardStream && (
-                <div className="bg-gray-50 border border-dashed border-gray-200 rounded-lg p-3">
+                <div className="card p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse" />
-                    <p className="text-xs text-indigo-500 font-medium">AI is generating flashcards...</p>
+                    <span className="w-2 h-2 bg-accent rounded-full animate-pulse" />
+                    <p className="text-xs text-accent font-medium">AI is generating flashcards...</p>
                   </div>
-                  <pre className="text-xs text-gray-500 whitespace-pre-wrap max-h-32 overflow-y-auto">
+                  <pre className="text-xs text-ink-muted whitespace-pre-wrap max-h-32 overflow-y-auto">
                     {flashcardStream}
                   </pre>
                 </div>
@@ -780,24 +818,24 @@ export default function Room() {
           {activeTab === 'members' && (
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {pendingRequests.length > 0 && (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                  <h5 className="text-xs font-semibold text-yellow-700 mb-2">
+                <div className="card card-body bg-danger-soft border-danger/20">
+                  <h5 className="text-xs font-semibold text-danger mb-2">
                     Pending Requests ({pendingRequests.length})
                   </h5>
                   <div className="space-y-2">
                     {pendingRequests.map((req) => (
-                      <div key={req.user?._id} className="flex items-center justify-between bg-white rounded p-2 shadow-sm">
+                      <div key={req.user?._id} className="flex items-center justify-between bg-surface rounded-lg p-2">
                         <span className="text-sm font-medium">{req.user?.name}</span>
                         <div className="flex gap-1">
                           <button
                             onClick={() => handleAcceptRequest(req.user?._id)}
-                            className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded hover:bg-green-200"
+                            className="text-xs px-2 py-1 bg-success-soft text-success rounded-lg hover:bg-success/20"
                           >
                             Accept
                           </button>
                           <button
                             onClick={() => handleDeclineRequest(req.user?._id)}
-                            className="text-xs px-2 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200"
+                            className="text-xs px-2 py-1 bg-danger-soft text-danger rounded-lg hover:bg-danger/20"
                           >
                             Decline
                           </button>
@@ -817,28 +855,25 @@ export default function Room() {
         </div>
       </div>
 
-      <div className={`${videoActive ? 'w-[480px]' : 'w-80'} space-y-4`}>
-        <div className="bg-white rounded-xl shadow-sm border p-4">
-          <h2 className="font-bold text-lg mb-1">{room.name}</h2>
-          {room.topic && (
-            <span className="inline-block bg-indigo-100 text-indigo-700 text-xs px-2 py-0.5 rounded">
-              {room.topic}
-            </span>
-          )}
+      {/* Right sidebar */}
+      <div className="w-full lg:w-80 xl:w-96 space-y-4 shrink-0">
+        <div className="card card-body">
+          <h2 className="font-bold text-lg mb-1 text-ink">{room.name}</h2>
+          {room.topic && <span className="badge-accent">{room.topic}</span>}
           {room.description && (
-            <p className="text-sm text-gray-500 mt-2">{room.description}</p>
+            <p className="text-sm text-ink-muted mt-2">{room.description}</p>
           )}
         </div>
 
         {roomSession?.active ? (
-          <div className="bg-white rounded-xl shadow-sm border p-4 space-y-3">
+          <div className="card card-body space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-green-700">Studying Now</h3>
-              <span className="text-xs text-green-600 font-mono">{formatTime(sessionTimer)}</span>
+              <h3 className="font-semibold text-success">Studying Now</h3>
+              <span className="text-xs text-success font-mono">{formatTime(sessionTimer)}</span>
             </div>
             <div className="flex flex-wrap gap-1">
               {roomSession.members?.map((m) => (
-                <span key={m.user?._id} className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded">
+                <span key={m.user?._id} className="badge-success">
                   {m.user?.name}
                 </span>
               ))}
@@ -847,14 +882,14 @@ export default function Room() {
               {!isInSession ? (
                 <button
                   onClick={handleJoinSession}
-                  className="flex-1 text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                  className="flex-1 btn-success"
                 >
                   Join Session
                 </button>
               ) : (
                 <button
                   onClick={handleLeaveSession}
-                  className="flex-1 text-xs px-3 py-1.5 bg-yellow-100 text-yellow-700 rounded-lg hover:bg-yellow-200"
+                  className="flex-1 btn-secondary"
                 >
                   Leave Session
                 </button>
@@ -862,7 +897,7 @@ export default function Room() {
               {sessionHost && (
                 <button
                   onClick={handleEndRoomSession}
-                  className="text-xs px-3 py-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200"
+                  className="btn-danger"
                 >
                   End
                 </button>
@@ -871,10 +906,10 @@ export default function Room() {
           </div>
         ) : (
           isAdmin && (
-            <div className="bg-white rounded-xl shadow-sm border p-4">
+            <div className="card card-body">
               <button
                 onClick={handleStartRoomSession}
-                className="w-full text-xs px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 font-medium"
+                className="w-full btn-success"
               >
                 Start Study Session
               </button>
@@ -882,14 +917,14 @@ export default function Room() {
           )
         )}
 
-        <div className="bg-white rounded-xl shadow-sm border p-4">
+        <div className="card card-body">
           <VideoCall roomId={id} roomName={room.name} isAdmin={isAdmin} onActiveChange={setVideoActive} />
         </div>
 
         {!isAdmin && (
           <button
             onClick={() => setShowLeaveConfirm(true)}
-            className="w-full text-xs px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 font-medium"
+            className="w-full btn-danger"
           >
             Leave Room
           </button>
@@ -897,22 +932,22 @@ export default function Room() {
       </div>
 
       {showLeaveConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-xl shadow-xl p-6 w-full max-w-sm mx-4">
-            <h3 className="text-lg font-bold text-gray-800 mb-2">Leave Room?</h3>
-            <p className="text-sm text-gray-500 mb-6">
-              Are you sure you want to leave <span className="font-medium text-gray-700">{room.name}</span>?
+        <div className="modal-backdrop">
+          <div className="modal-panel max-w-sm">
+            <h3 className="text-lg font-bold text-ink mb-2">Leave Room?</h3>
+            <p className="text-sm text-ink-muted mb-6">
+              Are you sure you want to leave <span className="font-medium text-ink">{room.name}</span>?
             </p>
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setShowLeaveConfirm(false)}
-                className="px-4 py-2 text-sm text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200"
+                className="btn-secondary"
               >
                 Cancel
               </button>
               <button
                 onClick={handleLeaveRoom}
-                className="px-4 py-2 text-sm text-white bg-red-600 rounded-lg hover:bg-red-700"
+                className="btn-danger"
               >
                 Leave
               </button>
@@ -922,22 +957,22 @@ export default function Room() {
       )}
 
       {showDeactivateConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-xl shadow-xl p-6 w-full max-w-sm mx-4">
-            <h3 className="text-lg font-bold text-gray-800 mb-2">Deactivate Room?</h3>
-            <p className="text-sm text-gray-500 mb-6">
-              This will delete all messages, doubts, flashcards, and session data for <span className="font-medium text-gray-700">{room.name}</span>. This cannot be undone.
+        <div className="modal-backdrop">
+          <div className="modal-panel max-w-sm">
+            <h3 className="text-lg font-bold text-ink mb-2">Deactivate Room?</h3>
+            <p className="text-sm text-ink-muted mb-6">
+              This will delete all messages, doubts, flashcards, and session data for <span className="font-medium text-ink">{room.name}</span>. This cannot be undone.
             </p>
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setShowDeactivateConfirm(false)}
-                className="px-4 py-2 text-sm text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200"
+                className="btn-secondary"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDeactivateRoom}
-                className="px-4 py-2 text-sm text-white bg-red-600 rounded-lg hover:bg-red-700"
+                className="btn-danger"
               >
                 Deactivate
               </button>

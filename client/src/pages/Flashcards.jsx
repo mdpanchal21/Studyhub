@@ -144,26 +144,28 @@ export default function Flashcards() {
   ]
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Study Lab</h1>
+    <div className="max-w-[1600px] mx-auto">
+      <div className="flex items-end justify-between gap-3 mb-6">
+        <div>
+          <p className="section-label">AI Study Tools</p>
+          <h1 className="mt-1.5 text-3xl font-bold text-ink">Study Lab</h1>
+          <p className="text-sm text-ink-muted mt-1.5">
+            Generate flashcards, study with spaced repetition, and test yourself.
+          </p>
+        </div>
       </div>
 
-      <div className="flex gap-1 mb-6 border-b">
+      <div className="flex gap-1 mb-6 border-b border-line">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setMode(tab.key)}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition ${
-              mode === tab.key
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
+            className={`tab ${mode === tab.key ? 'tab-active' : 'tab-inactive'}`}
           >
             {tab.label}
             {tab.count != null && (
-              <span className={`ml-1.5 px-1.5 py-0.5 text-xs rounded-full ${
-                mode === tab.key ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-500'
+              <span className={`px-1.5 py-0.5 text-[10px] rounded-full ${
+                mode === tab.key ? 'bg-accent-soft text-accent' : 'bg-white/5 text-ink-faint'
               }`}>
                 {tab.count}
               </span>
@@ -173,9 +175,9 @@ export default function Flashcards() {
       </div>
 
       {mode === 'cards' && (
-        <div className="flex gap-3 mb-6 flex-wrap">
+        <div className="card card-body mb-6 flex flex-col md:flex-row gap-3">
           <select
-            className="px-3 py-2 border rounded-lg text-sm outline-none bg-white"
+            className="input md:w-64 shrink-0"
             value={selectedRoom}
             onChange={(e) => setSelectedRoom(e.target.value)}
           >
@@ -187,14 +189,15 @@ export default function Flashcards() {
           <input
             type="text"
             placeholder="Topic for AI generation"
-            className="flex-1 min-w-[200px] px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-400"
+            className="input flex-1"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleGenerate()}
           />
           <button
             onClick={handleGenerate}
             disabled={loading}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary shrink-0"
           >
             {loading ? 'Generating...' : 'Generate'}
           </button>
@@ -202,46 +205,52 @@ export default function Flashcards() {
       )}
 
       {mode === 'cards' && flashcards.length === 0 && !loading && (
-        <div className="text-center py-20">
-          <div className="text-5xl mb-4">📇</div>
-          <p className="text-gray-500 font-medium mb-1">No flashcards yet</p>
-          <p className="text-gray-400 text-xs">Select a room, enter a topic, and click Generate</p>
+        <div className="card">
+          <div className="empty-state">
+            <span className="text-5xl mb-4">📇</span>
+            <p className="font-medium text-ink">No flashcards yet</p>
+            <p className="text-sm text-ink-muted mt-1">
+              Select a room, enter a topic, and click Generate
+            </p>
+          </div>
         </div>
       )}
 
       {mode === 'cards' && loading && flashcards.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-24">
-          <div className="bg-white border rounded-2xl shadow-sm px-8 py-6 text-center max-w-sm">
+        <div className="card p-10">
+          <div className="empty-state">
             <div className="flex items-center justify-center gap-1.5 mb-4">
-              <span className="w-2.5 h-2.5 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
-              <span className="w-2.5 h-2.5 bg-indigo-500 rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
-              <span className="w-2.5 h-2.5 bg-indigo-600 rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
+              <span className="w-2.5 h-2.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
+              <span className="w-2.5 h-2.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
+              <span className="w-2.5 h-2.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
             </div>
-            <p className="text-sm font-medium text-gray-700">Crafting your flashcards</p>
-            <p className="text-xs text-gray-400 mt-1">AI is generating cards on &quot;{topic}&quot;</p>
+            <p className="text-sm font-medium text-ink">Crafting your flashcards</p>
+            <p className="text-xs text-ink-muted mt-1">AI is generating cards on &quot;{topic}&quot;</p>
           </div>
         </div>
       )}
 
       {mode === 'cards' && flashcards.length > 0 && (
         <div>
-          <p className="text-xs text-gray-400 mb-3 font-medium uppercase tracking-wider">Topics</p>
-          <div className="space-y-2">
+          <p className="section-label mb-3">Topics</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {topics.map((t, i) => (
               <button
                 key={t.name}
                 onClick={() => { setSelectedTopic(t.name); setMode('study') }}
-                className="w-full flex items-center gap-4 p-4 rounded-xl border border-gray-200 bg-white hover:border-indigo-300 hover:shadow-sm transition group text-left"
+                className="card card-hover p-4 flex items-center gap-4 text-left"
               >
                 <div
                   className="w-1.5 h-10 rounded-full shrink-0"
-                  style={{ backgroundColor: ['#f59e0b', '#d97706', '#b45309', '#92400e', '#78350f'][i % 5] }}
+                  style={{ backgroundColor: ['#F5A70B', '#D97706', '#B45309', '#92400E', '#78350F'][i % 5] }}
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-800 group-hover:text-indigo-600 transition">{t.name}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">{t.count} card{t.count !== 1 ? 's' : ''}</p>
+                  <p className="text-sm font-semibold text-ink truncate">{t.name}</p>
+                  <p className="text-xs text-ink-muted mt-0.5">
+                    {t.count} card{t.count !== 1 ? 's' : ''}
+                  </p>
                 </div>
-                <svg className="w-4 h-4 text-gray-300 group-hover:text-indigo-400 transition shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+                <svg className="w-4 h-4 text-ink-faint shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
               </button>
             ))}
           </div>
@@ -249,24 +258,34 @@ export default function Flashcards() {
       )}
 
       {mode === 'study' && !selectedTopic && flashcards.length === 0 && (
-        <div className="text-center py-20">
-          <div className="text-5xl mb-4">📖</div>
-          <p className="text-gray-500 font-medium mb-1">Nothing to study yet</p>
-          <p className="text-gray-400 text-xs">Generate flashcards first, then come here to study</p>
+        <div className="card">
+          <div className="empty-state">
+            <span className="text-5xl mb-4">📖</span>
+            <p className="font-medium text-ink">Nothing to study yet</p>
+            <p className="text-sm text-ink-muted mt-1">
+              Generate flashcards first, then come here to study
+            </p>
+          </div>
         </div>
       )}
 
       {mode === 'study' && !selectedTopic && flashcards.length > 0 && (
-        <div className="text-center py-20">
-          <div className="text-5xl mb-4">📖</div>
-          <p className="text-gray-500 font-medium mb-1">Select a topic</p>
-          <p className="text-gray-400 text-xs">Go to My Cards and click a topic to start studying</p>
+        <div className="card">
+          <div className="empty-state">
+            <span className="text-5xl mb-4">📖</span>
+            <p className="font-medium text-ink">Select a topic</p>
+            <p className="text-sm text-ink-muted mt-1">
+              Go to My Cards and click a topic to start studying
+            </p>
+          </div>
         </div>
       )}
 
       {mode === 'study' && selectedTopic && filteredFlashcards.length === 0 && (
-        <div className="text-center py-20">
-          <p className="text-gray-500">No cards for this topic</p>
+        <div className="card">
+          <div className="empty-state">
+            <p className="text-ink-muted">No cards for this topic</p>
+          </div>
         </div>
       )}
 
@@ -278,28 +297,36 @@ export default function Flashcards() {
       )}
 
       {mode === 'quiz' && !savedQuiz && quizQuestions.length === 0 && !loading && !selectedRoom && (
-        <div className="text-center py-20">
-          <div className="text-5xl mb-4">📝</div>
-          <p className="text-gray-500 font-medium mb-1">Select a room first</p>
-          <p className="text-gray-400 text-xs">Go to My Cards tab and select a room with flashcards</p>
+        <div className="card">
+          <div className="empty-state">
+            <span className="text-5xl mb-4">📝</span>
+            <p className="font-medium text-ink">Select a room first</p>
+            <p className="text-sm text-ink-muted mt-1">
+              Go to My Cards tab and select a room with flashcards
+            </p>
+          </div>
         </div>
       )}
 
       {mode === 'quiz' && !savedQuiz && quizQuestions.length === 0 && !loading && selectedRoom && flashcards.length === 0 && (
-        <div className="text-center py-20">
-          <div className="text-5xl mb-4">📝</div>
-          <p className="text-gray-500 font-medium mb-1">No flashcards in this room</p>
-          <p className="text-gray-400 text-xs">Generate flashcards first, then come here to take a quiz</p>
+        <div className="card">
+          <div className="empty-state">
+            <span className="text-5xl mb-4">📝</span>
+            <p className="font-medium text-ink">No flashcards in this room</p>
+            <p className="text-sm text-ink-muted mt-1">
+              Generate flashcards first, then come here to take a quiz
+            </p>
+          </div>
         </div>
       )}
 
       {mode === 'quiz' && !savedQuiz && quizQuestions.length === 0 && !loading && selectedRoom && flashcards.length > 0 && (
-        <>
-          <div className="max-w-md mx-auto space-y-4 pt-8">
-            <div className="text-center mb-6">
+        <div className="max-w-md mx-auto">
+          <div className="card card-body space-y-4">
+            <div className="text-center mb-2">
               <div className="text-5xl mb-3">📝</div>
-              <h2 className="text-lg font-semibold">Create a Quiz</h2>
-              <p className="text-sm text-gray-400 mt-1">Select topics and generate questions</p>
+              <h2 className="text-lg font-semibold text-ink">Create a Quiz</h2>
+              <p className="text-sm text-ink-muted mt-1">Select topics and generate questions</p>
             </div>
             <TopicSelect
               topics={topics}
@@ -310,7 +337,7 @@ export default function Flashcards() {
             <button
               onClick={handleQuiz}
               disabled={loading || selectedTopics.length === 0}
-              className="w-full px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              className="btn-primary w-full"
             >
               {loading
                 ? 'Generating...'
@@ -318,19 +345,21 @@ export default function Flashcards() {
               }
             </button>
           </div>
-        </>
+        </div>
       )}
 
       {mode === 'quiz' && !savedQuiz && loading && quizQuestions.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-24">
-          <div className="bg-white border rounded-2xl shadow-sm px-8 py-6 text-center max-w-sm">
+        <div className="card p-10">
+          <div className="empty-state">
             <div className="flex items-center justify-center gap-1.5 mb-4">
-              <span className="w-2.5 h-2.5 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
-              <span className="w-2.5 h-2.5 bg-indigo-500 rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
-              <span className="w-2.5 h-2.5 bg-indigo-600 rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
+              <span className="w-2.5 h-2.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
+              <span className="w-2.5 h-2.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
+              <span className="w-2.5 h-2.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
             </div>
-            <p className="text-sm font-medium text-gray-700">Crafting your quiz</p>
-            <p className="text-xs text-gray-400 mt-1">AI is generating questions from your flashcards</p>
+            <p className="text-sm font-medium text-ink">Crafting your quiz</p>
+            <p className="text-xs text-ink-muted mt-1">
+              AI is generating questions from your flashcards
+            </p>
           </div>
         </div>
       )}
