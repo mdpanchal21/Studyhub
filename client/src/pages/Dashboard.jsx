@@ -130,12 +130,12 @@ export default function Dashboard() {
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
               <div key={i} className="card p-5">
-                <Skeleton height={24} width="60%" className="mb-2" baseColor="#3A3531" highlightColor="#4A4440" />
-                <Skeleton height={14} width="40%" className="mb-3" baseColor="#3A3531" highlightColor="#4A4440" />
+                <Skeleton height={24} width="60%" className="mb-2" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+                <Skeleton height={14} width="40%" className="mb-3" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
                 <div className="flex gap-4">
-                  <Skeleton height={14} width={120} baseColor="#3A3531" highlightColor="#4A4440" />
-                  <Skeleton height={14} width={120} baseColor="#3A3531" highlightColor="#4A4440" />
-                  <Skeleton height={14} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
+                  <Skeleton height={14} width={120} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+                  <Skeleton height={14} width={120} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+                  <Skeleton height={14} width={80} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
                 </div>
               </div>
             ))}
@@ -199,12 +199,12 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div key={i} className="card p-5">
-              <Skeleton height={24} width="70%" className="mb-2" baseColor="#3A3531" highlightColor="#4A4440" />
-              <Skeleton height={14} width={60} className="mb-2" baseColor="#3A3531" highlightColor="#4A4440" />
-              <Skeleton height={14} width="90%" className="mb-4" baseColor="#3A3531" highlightColor="#4A4440" />
+              <Skeleton height={24} width="70%" className="mb-2" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+              <Skeleton height={14} width={60} className="mb-2" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+              <Skeleton height={14} width="90%" className="mb-4" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
               <div className="flex items-center justify-between">
-                <Skeleton height={14} width={60} baseColor="#3A3531" highlightColor="#4A4440" />
-                <Skeleton height={14} width={60} baseColor="#3A3531" highlightColor="#4A4440" />
+                <Skeleton height={14} width={60} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+                <Skeleton height={14} width={60} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
               </div>
             </div>
           ))}

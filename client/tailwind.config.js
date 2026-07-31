@@ -5,49 +5,50 @@ export default {
     extend: {
       colors: {
         bg: {
-          DEFAULT: '#1C1917',
-          alt: '#211D1B',
+          DEFAULT: '#FAF9F5',
+          alt: '#F3F1EA',
         },
         surface: {
-          DEFAULT: '#2A2624',
-          hover: '#332E2B',
-          soft: '#3A3531',
+          DEFAULT: '#EEECE3',
+          hover: '#E6E3D8',
+          soft: '#F5F3EC',
         },
         line: {
-          DEFAULT: 'rgba(255,255,255,0.08)',
-          strong: 'rgba(255,255,255,0.16)',
+          DEFAULT: 'rgba(13,14,11,0.12)',
+          strong: 'rgba(13,14,11,0.24)',
         },
         ink: {
-          DEFAULT: '#FAFAF9',
-          muted: '#A8A29E',
-          faint: '#7D7670',
+          DEFAULT: '#0D0E0B',
+          muted: '#4A5B4C',
+          faint: '#7D8778',
         },
         accent: {
-          DEFAULT: '#F5A70B',
-          hover: '#D97706',
-          soft: 'rgba(245,158,11,0.12)',
+          DEFAULT: '#1A452F',
+          hover: '#123524',
+          soft: 'rgba(26,69,47,0.10)',
         },
         danger: {
-          DEFAULT: '#F87171',
-          hover: '#EF4444',
-          soft: 'rgba(248,113,113,0.12)',
+          DEFAULT: '#B32925',
+          hover: '#93211E',
+          soft: 'rgba(179,41,37,0.10)',
         },
         success: {
-          DEFAULT: '#4ADE80',
-          soft: 'rgba(74,222,128,0.12)',
+          DEFAULT: '#427558',
+          soft: 'rgba(66,117,88,0.12)',
         },
         info: {
-          DEFAULT: '#38BDF8',
-          soft: 'rgba(56,189,248,0.12)',
+          DEFAULT: '#345F7C',
+          soft: 'rgba(52,95,124,0.12)',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        sans: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Space Grotesk"', '"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.22)',
-        panel: '0 1px 2px rgba(0,0,0,0.35), 0 16px 48px rgba(0,0,0,0.28)',
-        glow: '0 0 0 1px rgba(245,158,11,0.25), 0 10px 30px rgba(245,158,11,0.14)',
+        card: '0 1px 2px rgba(13,14,11,0.05)',
+        panel: '0 1px 2px rgba(13,14,11,0.06), 0 8px 24px rgba(13,14,11,0.06)',
+        glow: '0 0 0 1px rgba(26,69,47,0.12), 0 4px 12px rgba(26,69,47,0.10)',
       },
       keyframes: {
         'fade-in': {

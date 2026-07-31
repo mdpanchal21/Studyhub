@@ -6,7 +6,7 @@ import { on as onSocketEvent } from '../../services/socket'
 
 const NAV_LINKS = [
   {
-    to: '/',
+    to: '/dashboard',
     label: 'Dashboard',
     icon: 'M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10',
   },
@@ -23,7 +23,7 @@ const NAV_LINKS = [
 ]
 
 const TITLES = {
-  '/': 'Dashboard',
+  '/dashboard': 'Dashboard',
   '/flashcards': 'Study Lab',
   '/roadmap': 'Roadmap',
   '/profile': 'Profile',
@@ -102,13 +102,16 @@ export default function AppShell({ children }) {
     to === '/' ? location.pathname === '/' : location.pathname.startsWith(to)
 
   const sidebar = (
-    <div className="flex h-full w-64 flex-col bg-surface/50 border-r border-line backdrop-blur-xl">
+    <div className="flex h-full w-64 flex-col bg-surface border-r border-line">
       <div className="flex h-14 items-center px-5 border-b border-line">
         <Link to="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-bg text-sm font-extrabold shadow-glow">
+          <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent text-bg text-sm font-extrabold">
             S
           </span>
-          <span className="text-lg font-bold tracking-tight">StudyHub</span>
+          <div className="leading-tight">
+            <span className="font-display block text-sm font-bold text-ink">StudyHub</span>
+            <span className="tab-label block text-ink-faint">Archive</span>
+          </div>
         </Link>
       </div>
 
@@ -118,10 +121,10 @@ export default function AppShell({ children }) {
             <Link
               key={link.to}
               to={link.to}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm font-medium transition ${
                 isActive(link.to)
-                  ? 'bg-accent-soft text-accent'
-                  : 'text-ink-muted hover:bg-white/5 hover:text-ink'
+                  ? 'bg-accent text-bg'
+                  : 'text-ink-muted hover:bg-ink/5 hover:text-ink'
               }`}
             >
               <svg className="w-4.5 h-4.5 shrink-0" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -144,7 +147,7 @@ export default function AppShell({ children }) {
                 <Link
                   key={room._id}
                   to={`/room/${room._id}`}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-ink-muted hover:bg-white/5 hover:text-ink transition"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-sm text-sm text-ink-muted hover:bg-ink/5 hover:text-ink transition"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
                   <span className="truncate">{room.name}</span>
@@ -201,7 +204,7 @@ export default function AppShell({ children }) {
             {sidebar}
             <button
               onClick={() => setMobileOpen(false)}
-              className="absolute top-4 -right-12 p-2 rounded-lg text-ink-muted hover:bg-white/10"
+              className="absolute top-4 -right-12 p-2 rounded-sm text-ink-muted hover:bg-ink/10"
               aria-label="Close menu"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -216,7 +219,7 @@ export default function AppShell({ children }) {
         <header className="sticky top-0 z-20 h-14 border-b border-line bg-bg/80 backdrop-blur-xl flex items-center gap-3 px-4 sm:px-6 lg:px-8">
           <button
             onClick={() => setMobileOpen(true)}
-            className="lg:hidden p-2 -ml-2 rounded-lg text-ink-muted hover:bg-white/5"
+            className="lg:hidden p-2 -ml-2 rounded-sm text-ink-muted hover:bg-ink/5"
             aria-label="Open menu"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -224,13 +227,13 @@ export default function AppShell({ children }) {
             </svg>
           </button>
 
-          <h1 className="text-sm font-semibold text-ink">{getPageTitle(location.pathname)}</h1>
+          <h1 className="font-display text-base font-semibold text-ink">{getPageTitle(location.pathname)}</h1>
 
           <div className="ml-auto flex items-center gap-2">
             <div className="relative">
               <button
                 onClick={() => setShowDropdown((v) => !v)}
-                className="relative rounded-full p-2 transition hover:bg-white/5"
+                className="relative rounded-full p-2 transition hover:bg-ink/5"
                 aria-label="Notifications"
               >
                 <svg className="w-5 h-5 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -271,7 +274,7 @@ export default function AppShell({ children }) {
                             <div
                               key={n._id}
                               onClick={() => handleMarkRead(n._id)}
-                              className={`cursor-pointer px-4 py-3 transition hover:bg-white/5 ${
+                              className={`cursor-pointer px-4 py-3 transition hover:bg-ink/5 ${
                                 !n.isRead ? 'bg-accent-soft' : ''
                               }`}
                             >
@@ -291,7 +294,7 @@ export default function AppShell({ children }) {
                           {notifHasMore && (
                             <button
                               onClick={() => fetchNotifications(notifPage + 1)}
-                              className="w-full py-2.5 text-xs text-accent hover:text-accent-hover hover:bg-white/5 transition"
+                              className="w-full py-2.5 text-xs text-accent hover:text-accent-hover hover:bg-ink/5 transition"
                             >
                               Load more
                             </button>
@@ -306,7 +309,7 @@ export default function AppShell({ children }) {
 
             <button
               onClick={() => navigate('/profile')}
-              className="flex items-center gap-2 pl-1 pr-1 py-1 rounded-full transition hover:bg-white/5"
+              className="flex items-center gap-2 pl-1 pr-1 py-1 rounded-full transition hover:bg-ink/5"
             >
               {user?.avatar ? (
                 <img

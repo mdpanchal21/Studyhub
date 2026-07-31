@@ -603,30 +603,30 @@ export default function Room() {
       <div className="flex-1 min-w-0 flex flex-col card overflow-hidden">
         <div className="border-b border-line px-5 py-4">
           <div className="flex gap-6">
-            <Skeleton height={32} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
-            <Skeleton height={32} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
-            <Skeleton height={32} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
-            <Skeleton height={32} width={120} baseColor="#3A3531" highlightColor="#4A4440" />
+            <Skeleton height={32} width={80} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+            <Skeleton height={32} width={80} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+            <Skeleton height={32} width={80} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+            <Skeleton height={32} width={120} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
           </div>
         </div>
         <div className="flex-1 p-4 space-y-4">
-          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={60} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={60} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={60} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={60} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
         </div>
       </div>
       <div className="w-full lg:w-80 space-y-4">
         <div className="card card-body">
-          <Skeleton height={24} width="60%" className="mb-2" baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={14} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={24} width="60%" className="mb-2" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={14} width={80} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
         </div>
         <div className="card card-body space-y-3">
-          <Skeleton height={16} width={100} baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={32} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={16} width={100} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={32} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
         </div>
         <div className="card card-body">
-          <Skeleton height={32} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={32} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
         </div>
       </div>
     </div>

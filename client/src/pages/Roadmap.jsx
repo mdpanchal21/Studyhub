@@ -7,9 +7,9 @@ import Pagination from '../components/common/Pagination'
 function RoadmapSkeleton() {
   return (
     <div className="card p-6 space-y-3">
-      <Skeleton height={24} width="35%" baseColor="#3A3531" highlightColor="#4A4440" />
-      <Skeleton height={14} width="60%" baseColor="#3A3531" highlightColor="#4A4440" />
-      <Skeleton height={18} width="100%" baseColor="#3A3531" highlightColor="#4A4440" />
+      <Skeleton height={24} width="35%" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+      <Skeleton height={14} width="60%" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+      <Skeleton height={18} width="100%" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
     </div>
   )
 }
@@ -359,12 +359,12 @@ export default function Roadmap() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {[1, 2, 3].map((i) => (
                       <div key={i} className="surface rounded-xl p-5">
-                        <Skeleton height={14} width="40%" className="mb-2" containerClassName="block" baseColor="#3A3531" highlightColor="#4A4440" />
-                        <Skeleton height={20} width="70%" className="mb-3" containerClassName="block" baseColor="#3A3531" highlightColor="#4A4440" />
+                        <Skeleton height={14} width="40%" className="mb-2" containerClassName="block" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+                        <Skeleton height={20} width="70%" className="mb-3" containerClassName="block" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
                         <div className="space-y-2">
-                          <Skeleton height={48} containerClassName="block" baseColor="#3A3531" highlightColor="#4A4440" />
-                          <Skeleton height={48} containerClassName="block" baseColor="#3A3531" highlightColor="#4A4440" />
-                          <Skeleton height={48} containerClassName="block" baseColor="#3A3531" highlightColor="#4A4440" />
+                          <Skeleton height={48} containerClassName="block" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+                          <Skeleton height={48} containerClassName="block" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+                          <Skeleton height={48} containerClassName="block" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
                         </div>
                       </div>
                     ))}

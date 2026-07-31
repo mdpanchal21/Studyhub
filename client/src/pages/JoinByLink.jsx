@@ -50,12 +50,12 @@ export default function JoinByLink() {
     <div className="min-h-[60vh] flex items-center justify-center">
       <div className="card p-8 w-full max-w-md">
         <div className="text-center mb-6">
-          <Skeleton height={48} width={48} circle className="mx-auto mb-3" baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={28} width="60%" className="mx-auto mb-2" baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={14} width="40%" className="mx-auto" baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={48} width={48} circle className="mx-auto mb-3" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={28} width="60%" className="mx-auto mb-2" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={14} width="40%" className="mx-auto" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
         </div>
-        <Skeleton height={40} className="mb-4" baseColor="#3A3531" highlightColor="#4A4440" />
-        <Skeleton height={40} baseColor="#3A3531" highlightColor="#4A4440" />
+        <Skeleton height={40} className="mb-4" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+        <Skeleton height={40} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
       </div>
     </div>
   )
