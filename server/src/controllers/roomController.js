@@ -44,20 +44,44 @@ export const getRooms = async (req, res) => {
     const search = req.query.search || ''
 
     const filter = {
-      'members.user': req.user._id,
       isActive: true,
     }
 
+    if (req.query.mine === 'true') {
+      filter['members.user'] = req.user._id
+    }
+
     if (search) {
-      filter.name = { $regex: search, $options: 'i' }
+      filter.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { topic: { $regex: search, $options: 'i' } },
+      ]
     }
 
     const [rooms, total] = await Promise.all([
-      Room.find(filter).populate('members.user', 'name email avatar').sort({ updatedAt: -1 }).skip(skip).limit(limit),
+      Room.find(filter)
+        .select('name description topic subject members createdBy isPrivate createdAt updatedAt')
+        .sort({ updatedAt: -1 }).skip(skip).limit(limit),
       Room.countDocuments(filter),
     ])
 
-    res.json({ rooms, total, page, totalPages: Math.ceil(total / limit) })
+    const payload = rooms.map((room) => ({
+      _id: room._id,
+      name: room.name,
+      description: room.description,
+      topic: room.topic,
+      subject: room.subject,
+      memberCount: room.members.length,
+      isMember: room.members.some(
+        (m) => m.user.toString() === req.user._id.toString()
+      ),
+      isPrivate: room.isPrivate,
+      createdBy: room.createdBy,
+      createdAt: room.createdAt,
+      updatedAt: room.updatedAt,
+    }))
+
+    res.json({ rooms: payload, total, page, totalPages: Math.ceil(total / limit) })
   } catch (error) {
     res.status(500).json({ message: error.message })
   }
@@ -72,6 +96,36 @@ export const getRoom = async (req, res) => {
       return res.status(404).json({ message: 'Room not found' })
     }
     res.json({ room })
+  } catch (error) {
+    res.status(500).json({ message: error.message })
+  }
+}
+
+export const getRoomPreview = async (req, res) => {
+  try {
+    const room = await Room.findById(req.params.id)
+      .select('name description topic subject members createdBy isPrivate createdAt updatedAt isActive')
+      .populate('createdBy', 'name email avatar')
+    if (!room || !room.isActive) {
+      return res.status(404).json({ message: 'Room not found' })
+    }
+    res.json({
+      room: {
+        _id: room._id,
+        name: room.name,
+        description: room.description,
+        topic: room.topic,
+        subject: room.subject,
+        memberCount: room.members.length,
+        isMember: room.members.some(
+          (m) => m.user.toString() === req.user._id.toString()
+        ),
+        isPrivate: room.isPrivate,
+        createdBy: room.createdBy,
+        createdAt: room.createdAt,
+        updatedAt: room.updatedAt,
+      },
+    })
   } catch (error) {
     res.status(500).json({ message: error.message })
   }
@@ -212,6 +266,50 @@ export const declineJoinRequest = async (req, res) => {
 
 // ─── Join / Leave / Kick ───
 
+const submitJoinRequest = async (room, user, req) => {
+  const alreadyMember = room.members.find(
+    (m) => m.user.toString() === user._id.toString()
+  )
+  if (alreadyMember) {
+    return { error: { status: 400, message: 'Already a member' } }
+  }
+
+  const alreadyRequested = room.joinRequests.find(
+    (r) => r.user.toString() === user._id.toString() && r.status === 'pending'
+  )
+  if (alreadyRequested) {
+    return { error: { status: 400, message: 'Join request already pending' } }
+  }
+
+  room.joinRequests.push({ user: user._id, status: 'pending' })
+  await room.save()
+
+  const populated = await Room.findById(room._id)
+    .populate('joinRequests.user', 'name email')
+
+  const newRequest = populated.joinRequests.find(
+    (r) => r.user._id.toString() === user._id.toString()
+  )
+
+  const io = req.app.get('io')
+  if (io) {
+    io.to(room._id.toString()).emit('join-request', { request: newRequest })
+  }
+
+  const adminMembers = room.members.filter((m) => m.role === 'admin')
+  for (const admin of adminMembers) {
+    await notifyUser(
+      admin.user,
+      `${user.name} wants to join "${room.name}"`,
+      'join_request',
+      `/room/${room._id}`,
+      io
+    )
+  }
+
+  return { request: newRequest }
+}
+
 export const joinRoom = async (req, res) => {
   try {
     const { inviteCode } = req.body
@@ -219,49 +317,31 @@ export const joinRoom = async (req, res) => {
     if (!room) {
       return res.status(404).json({ message: 'Invalid invite code' })
     }
-    const alreadyMember = room.members.find(
-      (m) => m.user.toString() === req.user._id.toString()
-    )
-    if (alreadyMember) {
-      return res.status(400).json({ message: 'Already a member' })
+
+    const result = await submitJoinRequest(room, req.user, req)
+    if (result.error) {
+      return res.status(result.error.status).json({ message: result.error.message })
     }
 
-    const alreadyRequested = room.joinRequests.find(
-      (r) => r.user.toString() === req.user._id.toString() && r.status === 'pending'
-    )
-    if (alreadyRequested) {
-      return res.status(400).json({ message: 'Join request already pending' })
+    res.json({ message: 'Join request sent', request: result.request })
+  } catch (error) {
+    res.status(500).json({ message: error.message })
+  }
+}
+
+export const requestJoinById = async (req, res) => {
+  try {
+    const room = await Room.findById(req.params.id)
+    if (!room || !room.isActive) {
+      return res.status(404).json({ message: 'Room not found' })
     }
 
-    room.joinRequests.push({ user: req.user._id, status: 'pending' })
-    await room.save()
-
-    const populated = await Room.findById(room._id)
-      .populate('joinRequests.user', 'name email')
-
-    const newRequest = populated.joinRequests.find(
-      (r) => r.user._id.toString() === req.user._id.toString()
-    )
-
-    const io = req.app.get('io')
-    if (io) {
-      // Emit join-request to room (admins in the room see it live)
-      io.to(room._id.toString()).emit('join-request', { request: newRequest })
+    const result = await submitJoinRequest(room, req.user, req)
+    if (result.error) {
+      return res.status(result.error.status).json({ message: result.error.message })
     }
 
-    // Persist notification and push real-time to each admin's personal socket room
-    const adminMembers = room.members.filter((m) => m.role === 'admin')
-    for (const admin of adminMembers) {
-      await notifyUser(
-        admin.user,
-        `${req.user.name} wants to join "${room.name}"`,
-        'join_request',
-        `/room/${room._id}`,
-        io
-      )
-    }
-
-    res.json({ message: 'Join request sent', request: newRequest })
+    res.json({ message: 'Join request sent', request: result.request })
   } catch (error) {
     res.status(500).json({ message: error.message })
   }

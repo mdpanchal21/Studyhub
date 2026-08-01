@@ -4,7 +4,9 @@ import AppShell from './components/layout/AppShell'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
+import Rooms from './pages/Rooms'
 import Room from './pages/Room'
+import RoomPreview from './pages/RoomPreview'
 import Roadmap from './pages/Roadmap'
 import Flashcards from './pages/Flashcards'
 import Profile from './pages/Profile'
@@ -29,7 +31,9 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/rooms" element={<ProtectedRoute><Rooms /></ProtectedRoute>} />
             <Route path="/roadmap" element={<ProtectedRoute><Roadmap /></ProtectedRoute>} />
+            <Route path="/room/:id/preview" element={<ProtectedRoute><RoomPreview /></ProtectedRoute>} />
             <Route path="/room/:id" element={<ProtectedRoute><Room /></ProtectedRoute>} />
             <Route path="/join/:inviteCode" element={<JoinByLink />} />
             <Route path="/flashcards" element={<ProtectedRoute><Flashcards /></ProtectedRoute>} />

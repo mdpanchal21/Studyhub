@@ -11,6 +11,11 @@ const NAV_LINKS = [
     icon: 'M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10',
   },
   {
+    to: '/rooms',
+    label: 'Study rooms',
+    icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+  },
+  {
     to: '/flashcards',
     label: 'Study Lab',
     icon: 'M3 6h18M3 12h18M3 18h18',
@@ -24,6 +29,7 @@ const NAV_LINKS = [
 
 const TITLES = {
   '/dashboard': 'Dashboard',
+  '/rooms': 'Study rooms',
   '/flashcards': 'Study Lab',
   '/roadmap': 'Roadmap',
   '/profile': 'Profile',
@@ -50,7 +56,7 @@ export default function AppShell({ children }) {
 
   useEffect(() => {
     roomAPI
-      .getAll({ page: 1, limit: 5 })
+      .getAll({ page: 1, limit: 5, mine: true })
       .then((res) => setRecentRooms(res.data.rooms || []))
       .catch(() => {})
   }, [])
