@@ -54,12 +54,19 @@ export default function AppShell({ children }) {
 
   const unreadCount = notifications.filter((n) => !n.isRead).length
 
-  useEffect(() => {
+  const fetchPinnedRooms = useCallback(() => {
     roomAPI
-      .getAll({ page: 1, limit: 5, mine: true })
+      .getAll({ page: 1, limit: 5, pinned: true })
       .then((res) => setRecentRooms(res.data.rooms || []))
       .catch(() => {})
   }, [])
+
+  useEffect(() => {
+    fetchPinnedRooms()
+    const handleUpdate = () => fetchPinnedRooms()
+    window.addEventListener('pinned-rooms-updated', handleUpdate)
+    return () => window.removeEventListener('pinned-rooms-updated', handleUpdate)
+  }, [fetchPinnedRooms])
 
   const fetchNotifications = useCallback(async (page = 1) => {
     try {
@@ -86,7 +93,8 @@ export default function AppShell({ children }) {
   useEffect(() => {
     setMobileOpen(false)
     setShowDropdown(false)
-  }, [location.pathname])
+    fetchPinnedRooms()
+  }, [location.pathname, fetchPinnedRooms])
 
   const handleMarkRead = async (id) => {
     try {
@@ -111,9 +119,11 @@ export default function AppShell({ children }) {
     <div className="flex h-full w-64 flex-col bg-surface border-r border-line">
       <div className="flex h-14 items-center px-5 border-b border-line">
         <Link to="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent text-bg text-sm font-extrabold">
-            S
-          </span>
+          <img
+            src="/favicon.svg"
+            alt="StudyHub"
+            className="h-8 w-8 rounded-sm"
+          />
           <div className="leading-tight">
             <span className="font-display block text-sm font-bold text-ink">StudyHub</span>
             <span className="tab-label block text-ink-faint">Archive</span>
@@ -142,11 +152,16 @@ export default function AppShell({ children }) {
         </nav>
 
         <div>
-          <p className="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-ink-faint">
-            Your Rooms
-          </p>
+          <div className="flex items-center justify-between px-3 mb-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">
+              Pinned
+            </p>
+            <Link to="/rooms" className="text-xs font-medium text-accent hover:text-accent-hover transition">
+              See all
+            </Link>
+          </div>
           {recentRooms.length === 0 ? (
-            <p className="px-3 text-sm text-ink-faint">No rooms yet</p>
+            <p className="px-3 text-sm text-ink-faint">No pinned classes yet</p>
           ) : (
             <div className="space-y-1">
               {recentRooms.map((room) => (

@@ -19,6 +19,7 @@ const roomSchema = new mongoose.Schema({
     requestedAt: { type: Date, default: Date.now },
   }],
   isActive: { type: Boolean, default: true },
+  pinnedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   dailyRoomUrl: { type: String, default: null },
   dailyRoomName: { type: String, default: null },
 }, { timestamps: true })

@@ -19,6 +19,18 @@ function getTodayLabel() {
   })
 }
 
+function timeAgo(date) {
+  const diff = Date.now() - new Date(date).getTime()
+  const mins = Math.floor(diff / 60000)
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins}m ago`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs}h ago`
+  const days = Math.floor(hrs / 24)
+  if (days < 7) return `${days}d ago`
+  return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
 function Stat({ label, value, icon }) {
   return (
     <div className="card-edge rounded-sm border border-line bg-bg p-4">
@@ -47,20 +59,24 @@ function Panel({ title, className = '', children }) {
 export default function Dashboard() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [rooms, setRooms] = useState([])
-  const [loadingRooms, setLoadingRooms] = useState(true)
+  const [roomsCount, setRoomsCount] = useState(0)
+  const [sessions, setSessions] = useState([])
+  const [loadingSessions, setLoadingSessions] = useState(true)
   const [sessionsCount, setSessionsCount] = useState(0)
   const [quizCount, setQuizCount] = useState(0)
   const [notifications, setNotifications] = useState([])
 
   useEffect(() => {
-    roomAPI.getAll({ page: 1, limit: 6, mine: true })
-      .then((res) => setRooms(res.data.rooms || []))
+    roomAPI.getAll({ page: 1, limit: 1, mine: true })
+      .then((res) => setRoomsCount(res.data.total ?? 0))
       .catch(() => {})
-      .finally(() => setLoadingRooms(false))
     sessionAPI.getAll({ page: 1, limit: 1 })
       .then((res) => setSessionsCount(res.data.pagination?.total ?? res.data.sessions?.length ?? 0))
       .catch(() => {})
+    sessionAPI.getAll({ page: 1, limit: 6 })
+      .then((res) => setSessions(res.data.sessions || []))
+      .catch(() => {})
+      .finally(() => setLoadingSessions(false))
     quizAPI.list({ page: 1, limit: 1 })
       .then((res) => setQuizCount(res.data.pagination?.total ?? 0))
       .catch(() => {})
@@ -106,15 +122,15 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Study rooms" value={rooms.length} icon={icons.rooms} />
+        <Stat label="Study rooms" value={roomsCount} icon={icons.rooms} />
         <Stat label="Sessions" value={sessionsCount} icon={icons.sessions} />
         <Stat label="Quizzes taken" value={quizCount} icon={icons.quizzes} />
         <Stat label="Unread alerts" value={unread} icon={icons.alerts} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Panel title="Your rooms" className="lg:col-span-2">
-          {loadingRooms ? (
+        <Panel title="Recent activity" className="lg:col-span-2">
+          {loadingSessions ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="border-b border-line pb-3 last:border-0 last:pb-0">
@@ -123,25 +139,35 @@ export default function Dashboard() {
                 </div>
               ))}
             </div>
-          ) : rooms.length === 0 ? (
+          ) : sessions.length === 0 ? (
             <div className="ruled-paper rounded-sm border border-dashed border-line px-4 py-10 text-center">
               <p className="text-sm text-ink-muted">
-                No rooms yet — create one or join with an invite code.
+                No study activity yet — start a session in one of your rooms.
               </p>
+              <Link to="/rooms" className="btn-primary btn-sm mt-4">
+                Go to rooms
+              </Link>
             </div>
           ) : (
             <ul className="divide-y divide-line">
-              {rooms.map((room) => (
-                <li key={room._id}>
+              {sessions.map((session) => (
+                <li key={session._id}>
                   <Link
-                    to={`/room/${room._id}`}
+                    to={`/room/${session.room?._id}`}
                     className="group flex items-center justify-between gap-3 py-3"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink">{room.name}</p>
-                      <p className="truncate text-xs text-ink-muted">
-                        {room.subject ?? room.description ?? 'Study room'} · {room.memberCount ?? 0} members
-                      </p>
+                    <div className="min-w-0 flex items-center gap-3">
+                      <svg className="h-4 w-4 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-ink">
+                          Studied in {session.room?.name || 'a room'}
+                        </p>
+                        <p className="truncate text-xs text-ink-muted">
+                          {session.durationMinutes > 0 ? `${session.durationMinutes} min` : 'Session'} · {timeAgo(session.createdAt)}
+                        </p>
+                      </div>
                     </div>
                     <svg
                       className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent"

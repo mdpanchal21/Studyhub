@@ -51,6 +51,10 @@ export const getRooms = async (req, res) => {
       filter['members.user'] = req.user._id
     }
 
+    if (req.query.pinned === 'true') {
+      filter.pinnedBy = req.user._id
+    }
+
     if (search) {
       filter.$or = [
         { name: { $regex: search, $options: 'i' } },
@@ -60,7 +64,7 @@ export const getRooms = async (req, res) => {
 
     const [rooms, total] = await Promise.all([
       Room.find(filter)
-        .select('name description topic subject members createdBy isPrivate createdAt updatedAt')
+        .select('name description topic subject members createdBy pinnedBy isPrivate createdAt updatedAt')
         .sort({ updatedAt: -1 }).skip(skip).limit(limit),
       Room.countDocuments(filter),
     ])
@@ -74,6 +78,9 @@ export const getRooms = async (req, res) => {
       memberCount: room.members.length,
       isMember: room.members.some(
         (m) => m.user.toString() === req.user._id.toString()
+      ),
+      pinned: room.pinnedBy.some(
+        (id) => id.toString() === req.user._id.toString()
       ),
       isPrivate: room.isPrivate,
       createdBy: room.createdBy,
@@ -95,7 +102,11 @@ export const getRoom = async (req, res) => {
     if (!room) {
       return res.status(404).json({ message: 'Room not found' })
     }
-    res.json({ room })
+    const roomObj = room.toObject()
+    roomObj.pinned = room.pinnedBy.some(
+      (id) => id.toString() === req.user._id.toString()
+    )
+    res.json({ room: roomObj })
   } catch (error) {
     res.status(500).json({ message: error.message })
   }
@@ -104,7 +115,7 @@ export const getRoom = async (req, res) => {
 export const getRoomPreview = async (req, res) => {
   try {
     const room = await Room.findById(req.params.id)
-      .select('name description topic subject members createdBy isPrivate createdAt updatedAt isActive')
+      .select('name description topic subject members createdBy pinnedBy isPrivate createdAt updatedAt isActive')
       .populate('createdBy', 'name email avatar')
     if (!room || !room.isActive) {
       return res.status(404).json({ message: 'Room not found' })
@@ -119,6 +130,9 @@ export const getRoomPreview = async (req, res) => {
         memberCount: room.members.length,
         isMember: room.members.some(
           (m) => m.user.toString() === req.user._id.toString()
+        ),
+        pinned: room.pinnedBy.some(
+          (id) => id.toString() === req.user._id.toString()
         ),
         isPrivate: room.isPrivate,
         createdBy: room.createdBy,
@@ -342,6 +356,38 @@ export const requestJoinById = async (req, res) => {
     }
 
     res.json({ message: 'Join request sent', request: result.request })
+  } catch (error) {
+    res.status(500).json({ message: error.message })
+  }
+}
+
+export const pinRoom = async (req, res) => {
+  try {
+    const room = await Room.findById(req.params.id)
+    if (!room) {
+      return res.status(404).json({ message: 'Room not found' })
+    }
+    if (!room.pinnedBy.some((id) => id.toString() === req.user._id.toString())) {
+      room.pinnedBy.push(req.user._id)
+      await room.save()
+    }
+    res.json({ message: 'Room pinned', pinned: true })
+  } catch (error) {
+    res.status(500).json({ message: error.message })
+  }
+}
+
+export const unpinRoom = async (req, res) => {
+  try {
+    const room = await Room.findById(req.params.id)
+    if (!room) {
+      return res.status(404).json({ message: 'Room not found' })
+    }
+    room.pinnedBy = room.pinnedBy.filter(
+      (id) => id.toString() !== req.user._id.toString()
+    )
+    await room.save()
+    res.json({ message: 'Room unpinned', pinned: false })
   } catch (error) {
     res.status(500).json({ message: error.message })
   }

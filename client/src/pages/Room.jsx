@@ -502,6 +502,7 @@ export default function Room() {
     try {
       await roomAPI.leave(id)
       toast.success('Left room')
+      window.dispatchEvent(new Event('pinned-rooms-updated'))
       navigate('/')
     } catch {
       toast.error('Failed to leave room')
@@ -512,9 +513,26 @@ export default function Room() {
     try {
       await roomAPI.deactivate(id)
       toast.success('Room deactivated')
+      window.dispatchEvent(new Event('pinned-rooms-updated'))
       navigate('/')
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to deactivate')
+    }
+  }
+
+  const handleTogglePin = async () => {
+    const pinned = room?.pinned
+    try {
+      if (pinned) {
+        await roomAPI.unpin(id)
+      } else {
+        await roomAPI.pin(id)
+      }
+      window.dispatchEvent(new Event('pinned-rooms-updated'))
+      setRoom((prev) => (prev ? { ...prev, pinned: !pinned } : prev))
+      toast.success(pinned ? 'Room unpinned' : 'Room pinned')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update pin')
     }
   }
 
@@ -677,6 +695,16 @@ export default function Room() {
                   Deactivate
                 </button>
               )}
+              <button
+                onClick={handleTogglePin}
+                className={`btn-secondary btn-sm ${room.pinned ? 'text-accent' : ''}`}
+                title={room.pinned ? 'Unpin room' : 'Pin room'}
+              >
+                <svg className="w-4 h-4" fill={room.pinned ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" />
+                </svg>
+                {room.pinned ? 'Pinned' : 'Pin'}
+              </button>
               <span className="relative group">
                 <button
                   onClick={() => {

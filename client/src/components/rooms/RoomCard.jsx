@@ -1,6 +1,6 @@
 import toast from 'react-hot-toast'
 
-export default function RoomCard({ room, isMember = false, onClick, onLeave }) {
+export default function RoomCard({ room, isMember = false, isOwner = false, pinned = false, onClick, onLeave, onPin }) {
   const copyInvite = (e) => {
     e.stopPropagation()
     navigator.clipboard.writeText(`${window.location.origin}/join/${room.inviteCode}`)
@@ -17,15 +17,38 @@ export default function RoomCard({ room, isMember = false, onClick, onLeave }) {
           {room.subject || room.topic || 'General'}
         </span>
         {isMember ? (
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              onLeave()
-            }}
-            className="text-xs text-ink-faint transition hover:text-danger"
-          >
-            Leave
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {isOwner && (
+              <span className="rounded-sm bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+                Admin
+              </span>
+            )}
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                onPin?.()
+              }}
+              className={`p-1 rounded-sm transition hover:text-accent ${
+                pinned ? 'text-accent' : 'text-ink-faint'
+              }`}
+              title={pinned ? 'Unpin' : 'Pin'}
+            >
+              <svg className="h-4 w-4" fill={pinned ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" />
+              </svg>
+            </button>
+            {!isOwner && onLeave && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onLeave()
+                }}
+                className="text-xs text-ink-faint transition hover:text-danger"
+              >
+                Leave
+              </button>
+            )}
+          </div>
         ) : (
           <span className="rounded-sm bg-surface-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-faint">
             Preview
