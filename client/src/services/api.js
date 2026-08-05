@@ -100,6 +100,10 @@ export const quizAPI = {
   getOne: (id) => api.get(`/quizzes/${id}`),
 }
 
+export const dashboardAPI = {
+  get: () => api.get('/dashboard'),
+}
+
 export const roadmapAPI = {
   list: (params) => api.get('/roadmaps', { params }),
   getLatest: () => api.get('/roadmaps/latest'),

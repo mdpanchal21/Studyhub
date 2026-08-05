@@ -19,6 +19,7 @@ import aiRoutes from './routes/ai.js'
 import roadmapRoutes from './routes/roadmaps.js'
 import quizRoutes from './routes/quiz.js'
 import fileRoutes from './routes/files.js'
+import dashboardRoutes from './routes/dashboard.js'
 
 const app = express()
 
@@ -41,6 +42,7 @@ app.use('/api/ai', aiLimiter, aiRoutes)
 app.use('/api/roadmaps', roadmapRoutes)
 app.use('/api/quizzes', quizRoutes)
 app.use('/api/files', fileRoutes)
+app.use('/api/dashboard', dashboardRoutes)
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
 

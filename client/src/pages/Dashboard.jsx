@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { roomAPI, sessionAPI, quizAPI, notificationAPI } from '../services/api'
+import { dashboardAPI } from '../services/api'
 import Skeleton from 'react-loading-skeleton'
 import { useAuth } from '../context/AuthContext'
 
@@ -56,6 +56,34 @@ function Panel({ title, className = '', children }) {
   )
 }
 
+function SessionRow({ session, isLink }) {
+  return (
+    <>
+      <div className="min-w-0 flex items-center gap-3">
+        <svg className="h-4 w-4 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-ink">
+            Studied in {session.room?.name || 'a room'}
+          </p>
+          <p className="truncate text-xs text-ink-muted">
+            {session.durationMinutes > 0 ? `${session.durationMinutes} min` : 'Session'} · {timeAgo(session.createdAt)}
+          </p>
+        </div>
+      </div>
+      {isLink && (
+        <svg
+          className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent"
+          fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M7 7h10v10" />
+        </svg>
+      )}
+    </>
+  )
+}
+
 export default function Dashboard() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -65,24 +93,21 @@ export default function Dashboard() {
   const [sessionsCount, setSessionsCount] = useState(0)
   const [quizCount, setQuizCount] = useState(0)
   const [notifications, setNotifications] = useState([])
+  const [memberRoomIds, setMemberRoomIds] = useState([])
 
   useEffect(() => {
-    roomAPI.getAll({ page: 1, limit: 1, mine: true })
-      .then((res) => setRoomsCount(res.data.total ?? 0))
-      .catch(() => {})
-    sessionAPI.getAll({ page: 1, limit: 1 })
-      .then((res) => setSessionsCount(res.data.pagination?.total ?? res.data.sessions?.length ?? 0))
-      .catch(() => {})
-    sessionAPI.getAll({ page: 1, limit: 6 })
-      .then((res) => setSessions(res.data.sessions || []))
+    dashboardAPI.get()
+      .then((res) => {
+        const d = res.data
+        setRoomsCount(d.roomsCount ?? 0)
+        setSessionsCount(d.sessionsCount ?? 0)
+        setSessions(d.sessions || [])
+        setQuizCount(d.quizCount ?? 0)
+        setNotifications(d.notifications || [])
+        setMemberRoomIds(d.memberRoomIds || [])
+      })
       .catch(() => {})
       .finally(() => setLoadingSessions(false))
-    quizAPI.list({ page: 1, limit: 1 })
-      .then((res) => setQuizCount(res.data.pagination?.total ?? 0))
-      .catch(() => {})
-    notificationAPI.get({ page: 1, limit: 10 })
-      .then((res) => setNotifications(res.data.notifications || []))
-      .catch(() => {})
   }, [])
 
   const unread = notifications.filter((n) => !n.isRead).length
@@ -150,34 +175,27 @@ export default function Dashboard() {
             </div>
           ) : (
             <ul className="divide-y divide-line">
-              {sessions.map((session) => (
-                <li key={session._id}>
-                  <Link
-                    to={`/room/${session.room?._id}`}
-                    className="group flex items-center justify-between gap-3 py-3"
-                  >
-                    <div className="min-w-0 flex items-center gap-3">
-                      <svg className="h-4 w-4 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                      </svg>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-ink">
-                          Studied in {session.room?.name || 'a room'}
-                        </p>
-                        <p className="truncate text-xs text-ink-muted">
-                          {session.durationMinutes > 0 ? `${session.durationMinutes} min` : 'Session'} · {timeAgo(session.createdAt)}
-                        </p>
+              {sessions.map((session) => {
+                const roomId = session.room?._id
+                const isMember = roomId && memberRoomIds.includes(roomId.toString())
+                return (
+                  <li key={session._id}>
+                    {isMember ? (
+                      <Link
+                        to={`/room/${roomId}`}
+                        className="group flex items-center justify-between gap-3 py-3"
+                      >
+                        <SessionRow session={session} isLink />
+                      </Link>
+                    ) : (
+                      <div className="group flex items-center justify-between gap-3 py-3 opacity-70">
+                        <SessionRow session={session} />
+                        <span className="text-xs font-medium text-ink-muted">Left</span>
                       </div>
-                    </div>
-                    <svg
-                      className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent"
-                      fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M7 7h10v10" />
-                    </svg>
-                  </Link>
-                </li>
-              ))}
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           )}
         </Panel>
