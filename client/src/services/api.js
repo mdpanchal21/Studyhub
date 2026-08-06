@@ -104,6 +104,10 @@ export const dashboardAPI = {
   get: () => api.get('/dashboard'),
 }
 
+export const activityAPI = {
+  get: (params) => api.get('/activity', { params }),
+}
+
 export const roadmapAPI = {
   list: (params) => api.get('/roadmaps', { params }),
   getLatest: () => api.get('/roadmaps/latest'),

@@ -1,4 +1,5 @@
 import Quiz from '../models/Quiz.js'
+import { logActivity } from '../utils/activity.js'
 
 export const saveQuiz = async (req, res) => {
   try {
@@ -12,6 +13,14 @@ export const saveQuiz = async (req, res) => {
       score,
       total,
     })
+
+    await logActivity({
+      userId: req.user._id,
+      type: 'quiz_completed',
+      roomId: quiz.room,
+      meta: { score, total, topic },
+    })
+
     res.status(201).json({ quiz })
   } catch (error) {
     res.status(500).json({ message: error.message })

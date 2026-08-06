@@ -1,4 +1,5 @@
 import StudySession from '../models/StudySession.js'
+import { logActivity } from '../utils/activity.js'
 
 export const startSession = async (req, res) => {
   try {
@@ -27,6 +28,16 @@ export const endSession = async (req, res) => {
       (session.endTime - session.startTime) / 60000
     )
     await session.save()
+
+    if (session.durationMinutes > 0) {
+      await logActivity({
+        userId: req.user._id,
+        type: 'session_completed',
+        roomId: session.room,
+        meta: { durationMinutes: session.durationMinutes },
+      })
+    }
+
     res.json({ session })
   } catch (error) {
     res.status(500).json({ message: error.message })

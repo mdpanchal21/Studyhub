@@ -24,16 +24,9 @@ export const getDashboard = async (req, res) => {
     })
   }
 
-  // Sessions: total count + the 6 most recent sessions (with room name)
-  const fetchSessions = async () => {
-    const [total, recent] = await Promise.all([
-      StudySession.countDocuments({ user: userId }),
-      StudySession.find({ user: userId })
-        .populate('room', 'name')
-        .sort({ createdAt: -1 })
-        .limit(6),
-    ])
-    return { total, recent }
+  // Sessions: total count of the user's study sessions (recent activity now comes from /api/activity)
+  const fetchSessionsCount = async () => {
+    return await StudySession.countDocuments({ user: userId })
   }
 
   // Quizzes: count of quizzes the user has taken
@@ -62,21 +55,19 @@ export const getDashboard = async (req, res) => {
   // Fire all five slices concurrently
   const results = await Promise.allSettled([
     fetchRoomsCount(),
-    fetchSessions(),
+    fetchSessionsCount(),
     fetchQuizCount(),
     fetchNotifications(),
     fetchMemberRoomIds(),
   ])
 
   // Destructure with safe fallbacks per slice
-  const [roomsCount, sessions, quizCount, notifications, memberRoomIds] = results.map(
-    (r) => (r.status === 'fulfilled' ? r.value : null)
-  )
+  const [roomsCount, sessionsCount, quizCount, notifications, memberRoomIds] =
+    results.map((r) => (r.status === 'fulfilled' ? r.value : null))
 
   res.json({
     roomsCount: roomsCount ?? 0,
-    sessionsCount: sessions?.total ?? 0,
-    sessions: sessions?.recent ?? [],
+    sessionsCount: sessionsCount ?? 0,
     quizCount: quizCount ?? 0,
     notifications: notifications ?? [],
     memberRoomIds: memberRoomIds ?? [],
