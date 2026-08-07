@@ -100,7 +100,7 @@ export default function JoinByLink() {
             <p>Members</p>
           </div>
           <div className="text-center">
-            <p className="text-lg font-semibold text-ink font-mono">#{room.inviteCode}</p>
+            <p className="text-lg font-semibold text-ink font-mono">{room.inviteCode}</p>
             <p>Invite Code</p>
           </div>
         </div>

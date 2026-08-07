@@ -11,4 +11,7 @@ const doubtSchema = new mongoose.Schema({
   resolvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
 }, { timestamps: true })
 
+doubtSchema.index({ room: 1, createdAt: -1 })
+doubtSchema.index({ room: 1, status: 1 })
+
 export default mongoose.model('Doubt', doubtSchema)

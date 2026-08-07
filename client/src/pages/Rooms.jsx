@@ -1,17 +1,22 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { roomAPI } from '../services/api'
 import { on as onSocketEvent } from '../services/socket'
 import { useAuth } from '../context/AuthContext'
 import Skeleton from 'react-loading-skeleton'
 import { KeyRound, Plus } from 'lucide-react'
 import RoomCard from '../components/rooms/RoomCard'
+import Pagination from '../components/common/Pagination'
 import CreateRoomModal from '../components/rooms/CreateRoomModal'
 import toast from 'react-hot-toast'
 
 export default function Rooms() {
   const { user } = useAuth()
-  const [activeTab, setActiveTab] = useState('owned') // 'owned' | 'joined' | 'find'
+  const [searchParams, setSearchParams] = useSearchParams()
+  const VALID_TABS = ['owned', 'joined', 'find']
+  const tabParam = searchParams.get('tab')
+  const initialTab = VALID_TABS.includes(tabParam) ? tabParam : 'owned'
+  const [activeTab, setActiveTab] = useState(initialTab) // 'owned' | 'joined' | 'find'
   const [rooms, setRooms] = useState([])
   const [showModal, setShowModal] = useState(false)
   const [showJoinModal, setShowJoinModal] = useState(false)
@@ -21,21 +26,29 @@ export default function Rooms() {
   const [search, setSearch] = useState('')
   const [roomPage, setRoomPage] = useState(1)
   const [roomTotalPages, setRoomTotalPages] = useState(1)
+  const [pageSize, setPageSize] = useState(12)
+  const [ownedTotal, setOwnedTotal] = useState(0)
+  const [joinedTotal, setJoinedTotal] = useState(0)
   const searchTimeout = useRef(null)
   const navigate = useNavigate()
 
-  const fetchRooms = async (page = 1, searchTerm = '', mine = false) => {
+  const getMine = () =>
+    activeTab === 'owned' ? 'owned' : activeTab === 'joined' ? 'joined' : 'other'
+
+  const fetchRooms = async (page = 1, searchTerm = '', mine, limit = pageSize) => {
     setLoadingRooms(true)
     try {
       const res = await roomAPI.getAll({
         page,
-        limit: 20,
+        limit,
         search: searchTerm || undefined,
-        mine: mine ? true : undefined,
+        mine: mine || undefined,
       })
       setRooms(res.data.rooms)
       setRoomPage(res.data.page)
       setRoomTotalPages(res.data.totalPages)
+      if (mine === 'owned') setOwnedTotal(res.data.total)
+      if (mine === 'joined') setJoinedTotal(res.data.total)
     } catch {
       toast.error('Failed to load rooms')
     } finally {
@@ -43,46 +56,47 @@ export default function Rooms() {
     }
   }
 
+  const handlePageSizeChange = (size) => {
+    setPageSize(size)
+    fetchRooms(1, search, getMine(), size)
+  }
+
   useEffect(() => {
-    fetchRooms(1, '', true)
+    fetchRooms(1, '', initialTab === 'find' ? 'other' : initialTab)
+    roomAPI
+      .getAll({ page: 1, limit: 1, mine: 'joined' })
+      .then((res) => setJoinedTotal(res.data.total))
+      .catch(() => {})
   }, [])
 
   const switchTab = (tab) => {
     setActiveTab(tab)
+    setSearchParams({ tab }, { replace: true })
     setSearch('')
     if (tab === 'owned' || tab === 'joined') {
-      fetchRooms(1, '', true)
-    } else if (tab === 'find') {
-      setRooms([])
-      setRoomTotalPages(1)
-      setRoomPage(1)
+      fetchRooms(1, '', tab)
+    } else {
+      fetchRooms(1, '', 'other')
     }
   }
 
   const handleSearchChange = (val) => {
     setSearch(val)
     if (searchTimeout.current) clearTimeout(searchTimeout.current)
-    const isMine = activeTab === 'owned' || activeTab === 'joined'
+    const mine = getMine()
     if (val.trim().length >= 2) {
       searchTimeout.current = setTimeout(() => {
-        fetchRooms(1, val, isMine)
+        fetchRooms(1, val, mine)
       }, 300)
     } else {
-      if (isMine) {
-        fetchRooms(1, '', true)
-      } else {
-        setRooms([])
-        setRoomTotalPages(1)
-        setRoomPage(1)
-      }
+      fetchRooms(1, '', mine)
     }
   }
 
   useEffect(() => {
-    const isMine = activeTab === 'owned' || activeTab === 'joined'
     const unsubs = [
       onSocketEvent('request-accepted', () => {
-        fetchRooms(roomPage, search, isMine)
+        fetchRooms(roomPage, search, getMine())
       }),
       onSocketEvent('request-declined', ({ roomName }) => {
         toast(`${roomName || 'Room'} request was declined`, { icon: '❌' })
@@ -90,7 +104,7 @@ export default function Rooms() {
       onSocketEvent('kicked', ({ roomName, roomId }) => {
         toast(`${roomName || 'Room'}: You were removed by the admin`, { icon: '🚫' })
         setRooms((prev) => prev.filter((r) => r._id !== roomId))
-        fetchRooms(roomPage, search, isMine)
+        fetchRooms(roomPage, search, getMine())
       }),
     ]
 
@@ -98,14 +112,14 @@ export default function Rooms() {
   }, [roomPage, search, activeTab])
 
   const handleJoin = async () => {
-    if (!joinCode.trim()) return
+    const code = joinCode.trim().replace(/^#/, '')
+    if (!code) return
     try {
-      const res = await roomAPI.join(joinCode.trim())
+      const res = await roomAPI.join(code)
       toast.success(res.data.message || 'Join request sent!')
       setJoinCode('')
       setShowJoinModal(false)
-      const isMine = activeTab === 'owned' || activeTab === 'joined'
-      fetchRooms(1, search, isMine)
+      fetchRooms(1, search, getMine())
     } catch (err) {
       toast.error(err.response?.data?.message || 'Invalid code')
     }
@@ -121,8 +135,7 @@ export default function Rooms() {
       await roomAPI.leave(leaveTarget.id)
       toast.success('Left room')
       window.dispatchEvent(new Event('pinned-rooms-updated'))
-      const isMine = activeTab === 'owned' || activeTab === 'joined'
-      fetchRooms(roomPage, search, isMine)
+      fetchRooms(roomPage, search, getMine())
     } catch {
       toast.error('Failed to leave')
     } finally {
@@ -149,9 +162,9 @@ export default function Rooms() {
   }
 
   const renderLoading = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div className="flex flex-wrap gap-4">
       {[1, 2, 3, 4, 5, 6].map((i) => (
-        <div key={i} className="card p-5">
+        <div key={i} className="card grow basis-full p-5 md:basis-[calc(50%-0.5rem)] xl:basis-[calc(33.333%-0.667rem)]">
           <Skeleton height={24} width="70%" className="mb-2" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
           <Skeleton height={14} width={60} className="mb-2" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
           <Skeleton height={14} width="90%" className="mb-4" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
@@ -204,7 +217,7 @@ export default function Rooms() {
             <span className="text-5xl mb-4">🔎</span>
             <h2 className="text-lg font-bold text-ink">Find study rooms</h2>
             <p className="text-sm text-ink-muted mt-1 max-w-sm">
-              Search all study rooms by name or topic. Start typing above to explore.
+              Search all study rooms by name or topic. Create a room to get started.
             </p>
           </div>
         </div>
@@ -229,46 +242,33 @@ export default function Rooms() {
     )
   }
 
-  const renderPagination = () =>
-    roomTotalPages > 1 && (
-      <div className="flex justify-center gap-2 pt-6">
-        <button
-          onClick={() => fetchRooms(roomPage - 1, search, activeTab === 'owned' || activeTab === 'joined')}
-          disabled={roomPage <= 1}
-          className="btn-secondary btn-sm"
-        >
-          Previous
-        </button>
-        <span className="px-3 py-1.5 text-sm text-ink-faint">
-          Page {roomPage} of {roomTotalPages}
-        </span>
-        <button
-          onClick={() => fetchRooms(roomPage + 1, search, activeTab === 'owned' || activeTab === 'joined')}
-          disabled={roomPage >= roomTotalPages}
-          className="btn-secondary btn-sm"
-        >
-          Next
-        </button>
-      </div>
-    )
+  const renderPagination = (mine) => (
+    <Pagination
+      page={roomPage}
+      totalPages={roomTotalPages}
+      onPageChange={(p) => fetchRooms(p, search, mine)}
+      alwaysShow
+      pageSize={pageSize}
+      onPageSizeChange={handlePageSizeChange}
+    />
+  )
 
-  // Compute counts for tab badges
-  const ownedCount = rooms.filter((r) => String(r.createdBy) === String(user?._id)).length
-  const joinedCount = rooms.filter((r) => String(r.createdBy) !== String(user?._id)).length
+  // Tab badge totals come from the backend per-tab counts
+  const ownedCount = ownedTotal
+  const joinedCount = joinedTotal
 
   const renderTabContent = () => {
     if (loadingRooms) return renderLoading()
 
     if (activeTab === 'owned') {
-      const owned = rooms.filter((r) => String(r.createdBy) === String(user?._id))
-      if (owned.length === 0) {
+      if (rooms.length === 0) {
         if (search.trim()) return renderEmptyState('search')
         return renderEmptyState('owned')
       }
       return (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {owned.map((room) => (
+          <div className="flex flex-wrap gap-4">
+            {rooms.map((room) => (
               <RoomCard
                 key={room._id}
                 room={room}
@@ -280,21 +280,20 @@ export default function Rooms() {
               />
             ))}
           </div>
-          {renderPagination()}
+          {renderPagination('owned')}
         </>
       )
     }
 
     if (activeTab === 'joined') {
-      const joined = rooms.filter((r) => String(r.createdBy) !== String(user?._id))
-      if (joined.length === 0) {
+      if (rooms.length === 0) {
         if (search.trim()) return renderEmptyState('search')
         return renderEmptyState('joined')
       }
       return (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {joined.map((room) => (
+          <div className="flex flex-wrap gap-4">
+            {rooms.map((room) => (
               <RoomCard
                 key={room._id}
                 room={room}
@@ -307,18 +306,20 @@ export default function Rooms() {
               />
             ))}
           </div>
-          {renderPagination()}
+          {renderPagination('joined')}
         </>
       )
     }
 
     // Find tab
-    if (!search.trim()) return renderEmptyState('find-prompt')
-    if (rooms.length === 0) return renderEmptyState('search')
+    if (rooms.length === 0) {
+      if (search.trim()) return renderEmptyState('search')
+      return renderEmptyState('find-prompt')
+    }
 
     return (
       <>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="flex flex-wrap gap-4">
           {rooms.map((room) => (
             <RoomCard
               key={room._id}
@@ -346,7 +347,7 @@ export default function Rooms() {
   }
 
   return (
-    <div className="max-w-[1600px] mx-auto">
+    <div className="mx-auto flex h-[calc(100vh-6.5rem)] max-w-[1600px] flex-col">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="section-label">
@@ -411,14 +412,16 @@ export default function Rooms() {
         />
       </div>
 
-      {renderTabContent()}
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        {renderTabContent()}
+      </div>
 
       {showModal && (
         <CreateRoomModal
           onClose={() => setShowModal(false)}
           onCreated={() => {
             setShowModal(false)
-            fetchRooms(1, search, activeTab === 'owned' || activeTab === 'joined')
+            fetchRooms(1, search, getMine())
           }}
         />
       )}

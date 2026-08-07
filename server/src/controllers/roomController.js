@@ -21,12 +21,30 @@ const notifyUser = async (userId, message, type, link, io = null) => {
 
 // ─── Room CRUD ───
 
+const generateInviteCode = () => uuidv4().slice(0, 8)
+
+/**
+ * Create a room, retrying the invite code on the (rare) duplicate-key
+ * collision. The `unique` index on Room.inviteCode is the source of truth,
+ * so concurrent creates can never silently share a code.
+ */
+const createRoomWithUniqueCode = async (roomData, maxAttempts = 5) => {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      return await Room.create({ ...roomData, inviteCode: generateInviteCode() })
+    } catch (error) {
+      if (error.code === 11000 && error.keyPattern?.inviteCode) continue
+      throw error
+    }
+  }
+  throw new Error('Could not generate a unique room code, please try again')
+}
+
 export const createRoom = async (req, res) => {
   try {
     const { name, description, topic, subject, isPrivate } = req.body
-    const room = await Room.create({
+    const room = await createRoomWithUniqueCode({
       name, description, topic, subject, isPrivate,
-      inviteCode: uuidv4().slice(0, 8),
       createdBy: req.user._id,
       members: [{ user: req.user._id, role: 'admin' }],
     })
@@ -39,7 +57,7 @@ export const createRoom = async (req, res) => {
 export const getRooms = async (req, res) => {
   try {
     const page = Math.max(parseInt(req.query.page) || 1, 1)
-    const limit = Math.min(parseInt(req.query.limit) || 20, 50)
+    const limit = Math.min(parseInt(req.query.limit) || 20, 100)
     const skip = (page - 1) * limit
     const search = req.query.search || ''
 
@@ -47,8 +65,15 @@ export const getRooms = async (req, res) => {
       isActive: true,
     }
 
-    if (req.query.mine === 'true') {
+    if (req.query.mine === 'true' || req.query.mine === 'joined') {
       filter['members.user'] = req.user._id
+      if (req.query.mine === 'joined') {
+        filter.createdBy = { $ne: req.user._id }
+      }
+    } else if (req.query.mine === 'owned') {
+      filter.createdBy = req.user._id
+    } else if (req.query.mine === 'other') {
+      filter.createdBy = { $ne: req.user._id }
     }
 
     if (req.query.pinned === 'true') {
@@ -327,7 +352,8 @@ const submitJoinRequest = async (room, user, req) => {
 export const joinRoom = async (req, res) => {
   try {
     const { inviteCode } = req.body
-    const room = await Room.findOne({ inviteCode, isActive: true })
+    const code = String(inviteCode || '').trim().replace(/^#/, '')
+    const room = await Room.findOne({ inviteCode: code, isActive: true })
     if (!room) {
       return res.status(404).json({ message: 'Invalid invite code' })
     }

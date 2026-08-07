@@ -10,4 +10,7 @@ const studySessionSchema = new mongoose.Schema({
   focusArea: { type: String, default: '' },
 }, { timestamps: true })
 
+studySessionSchema.index({ user: 1, startTime: -1 })
+studySessionSchema.index({ room: 1 })
+
 export default mongoose.model('StudySession', studySessionSchema)

@@ -10,7 +10,7 @@ export default function RoomCard({ room, isMember = false, isOwner = false, pinn
   return (
     <div
       onClick={onClick}
-      className="card-edge group cursor-pointer rounded-sm border border-line bg-bg p-4 transition-colors hover:border-accent"
+      className="card-edge group grow basis-full cursor-pointer rounded-sm border border-line bg-bg p-4 transition-colors hover:border-accent md:basis-[calc(50%-0.5rem)] xl:basis-[calc(33.333%-0.667rem)]"
     >
       <div className="flex items-start justify-between gap-2">
         <span className="tab-label text-ink-muted">

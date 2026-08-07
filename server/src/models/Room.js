@@ -24,4 +24,9 @@ const roomSchema = new mongoose.Schema({
   dailyRoomName: { type: String, default: null },
 }, { timestamps: true })
 
+roomSchema.index({ isActive: 1, updatedAt: -1 })
+roomSchema.index({ createdBy: 1, isActive: 1 })
+roomSchema.index({ 'members.user': 1 })
+roomSchema.index({ pinnedBy: 1 })
+
 export default mongoose.model('Room', roomSchema)

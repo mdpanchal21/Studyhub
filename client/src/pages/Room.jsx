@@ -713,7 +713,7 @@ export default function Room() {
                   }}
                   className="btn-secondary btn-sm font-mono"
                 >
-                  #{room.inviteCode}
+                  {room.inviteCode}
                 </button>
                 <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-surface text-ink text-[10px] px-2 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none border border-line">
                   Copy invite link

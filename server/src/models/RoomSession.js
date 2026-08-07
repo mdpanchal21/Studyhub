@@ -13,4 +13,6 @@ const roomSessionSchema = new mongoose.Schema({
   }],
 }, { timestamps: true })
 
+roomSessionSchema.index({ room: 1, active: 1 })
+
 export default mongoose.model('RoomSession', roomSessionSchema)
