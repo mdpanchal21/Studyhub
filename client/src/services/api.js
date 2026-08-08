@@ -1,7 +1,11 @@
 import axios from 'axios'
 
+const API_BASE_URL = import.meta.env.DEV
+  ? '/api'
+  : (import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api')
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -123,7 +127,7 @@ export const fileAPI = {
   delete: (id) => api.delete(`/files/${id}`),
   download: async (id, fileName, fileUrl) => {
     const token = localStorage.getItem('token')
-    const res = await fetch(`/api/files/download?url=${encodeURIComponent(fileUrl || '')}&fileName=${encodeURIComponent(fileName || 'download')}`, {
+    const res = await fetch(`${API_BASE_URL}/files/download?url=${encodeURIComponent(fileUrl || '')}&fileName=${encodeURIComponent(fileName || 'download')}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
     if (!res.ok) throw new Error('Download failed')

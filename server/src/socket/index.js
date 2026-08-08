@@ -11,6 +11,10 @@ export const getIO = () => io
 
 const setupSocket = (server, app) => {
   const subClient = redis.duplicate()
+  subClient.on('error', (err) => {
+    if (err.code === 'ECONNRESET' || err.message?.includes('ECONNRESET')) return
+    console.error('Socket subClient Redis error:', err.message || err)
+  })
 
   io = new Server(server, {
     cors: {
