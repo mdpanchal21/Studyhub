@@ -4,20 +4,32 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
+    --skeleton-base: #EEECE3;
+    --skeleton-highlight: #E6E3D8;
   }
 
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
     @apply min-h-screen bg-bg text-ink antialiased;
     background:
-      radial-gradient(1100px 480px at 50% -10%, rgba(245, 158, 11, 0.1), transparent 60%),
-      radial-gradient(900px 420px at 88% 6%, rgba(217, 119, 6, 0.07), transparent 55%),
-      linear-gradient(180deg, #1C1917 0%, #211D1B 100%);
+      radial-gradient(1000px 480px at 50% -10%, rgba(66, 117, 88, 0.07), transparent 60%),
+      radial-gradient(900px 420px at 88% 6%, rgba(26, 69, 47, 0.05), transparent 55%),
+      #FAF9F5;
     background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Space Grotesk", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   #root {
@@ -25,8 +37,8 @@
   }
 
   ::selection {
-    background: rgba(245, 158, 11, 0.3);
-    color: #FAFAF9;
+    background: rgba(66, 117, 88, 0.3);
+    color: #0D0E0B;
   }
 
   *::-webkit-scrollbar {
@@ -37,13 +49,13 @@
     background: transparent;
   }
   *::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(13, 14, 11, 0.12);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(13, 14, 11, 0.24);
     background-clip: padding-box;
   }
 }
@@ -51,7 +63,7 @@
 @layer components {
   /* ─────────────────────────── Cards ─────────────────────────── */
   .card {
-    @apply rounded-2xl border border-line bg-surface shadow-card;
+    @apply rounded-sm border border-line bg-surface shadow-card;
   }
   .card-hover {
     @apply transition duration-200 hover:border-line-strong hover:bg-surface-hover;
@@ -59,20 +71,28 @@
   .card-body {
     @apply p-5;
   }
+  .card-edge {
+    box-shadow: 0 0 0 1px rgba(13, 14, 11, 0.05);
+  }
+  .ruled-paper {
+    background-image: linear-gradient(rgba(13, 14, 11, 0.06) 1px, transparent 1px);
+    background-size: 100% 2rem;
+  }
 
   /* ────────────────────────── Buttons ────────────────────────── */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2.5 text-sm font-semibold transition
       disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
     @apply btn bg-accent text-bg hover:bg-accent-hover;
   }
   .btn-secondary {
-    @apply btn border border-line bg-surface-soft text-ink hover:bg-surface-hover;
+    @apply btn border border-line text-ink hover:bg-surface-soft;
+    background-color: #FFFFFF;
   }
   .btn-ghost {
-    @apply btn text-ink-muted hover:bg-white/5 hover:text-ink;
+    @apply btn text-ink-muted hover:bg-ink/5 hover:text-ink;
   }
   .btn-danger {
     @apply btn bg-danger-soft text-danger hover:bg-danger/20;
@@ -86,9 +106,10 @@
 
   /* ────────────────────────── Inputs ─────────────────────────── */
   .input {
-    @apply w-full rounded-xl border border-line bg-white/5 px-4 py-2.5 text-sm text-ink outline-none transition
+    @apply w-full rounded-sm border border-line px-4 py-2.5 text-sm text-ink outline-none transition
       placeholder:text-ink-faint focus:border-accent/60 focus:ring-2 focus:ring-accent/20;
-    caret-color: #F5A70B;
+    background-color: #FFFFFF;
+    caret-color: #1A452F;
   }
   .input-sm {
     @apply px-3 py-2;
@@ -102,7 +123,7 @@
     @apply badge bg-accent-soft text-accent;
   }
   .badge-neutral {
-    @apply badge bg-white/5 text-ink-muted;
+    @apply badge bg-ink/5 text-ink-muted;
   }
   .badge-success {
     @apply badge bg-success-soft text-success;
@@ -127,7 +148,7 @@
 
   /* ────────────────────────── Modals ─────────────────────────── */
   .modal-backdrop {
-    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in;
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm animate-fade-in;
   }
   .modal-panel {
     @apply card w-full p-6 shadow-panel animate-scale-in;
@@ -136,6 +157,9 @@
   /* ──────────────────────── Misc components ──────────────────── */
   .section-label {
     @apply text-xs font-semibold uppercase tracking-[0.2em] text-accent;
+  }
+  .tab-label {
+    @apply font-display text-[0.625rem] font-bold uppercase tracking-[0.14em];
   }
   .empty-state {
     @apply flex flex-col items-center justify-center py-16 text-center;
@@ -148,11 +172,14 @@
 /* ══════════════════════════════════════════════════════════════
    COMPATIBILITY LAYER (legacy light-theme remap)
    Forces the old components written for a light theme into the
-   dark palette. These rules are being removed page by page as
+   analogue palette. These rules are being removed page by page as
    components are converted to the new semantic tokens above.
    ══════════════════════════════════════════════════════════════ */
 @layer components {
-  .app-shell .bg-white,
+  .app-shell .bg-white {
+    background-color: #FFFFFF !important;
+  }
+
   .app-shell .bg-gray-50,
   .app-shell .bg-gray-100,
   .app-shell .bg-indigo-50,
@@ -160,7 +187,7 @@
   .app-shell .bg-green-50,
   .app-shell .bg-red-50,
   .app-shell .bg-yellow-50 {
-    background-color: #2A2624 !important;
+    background-color: #F3F1EA !important;
   }
 
   .app-shell .bg-gray-200,
@@ -169,16 +196,25 @@
   .app-shell .bg-green-100,
   .app-shell .bg-red-100,
   .app-shell .bg-yellow-100 {
-    background-color: #3A3531 !important;
+    background-color: #E7E4DA !important;
   }
 
   .app-shell .text-gray-400,
-  .app-shell .text-gray-500,
-  .app-shell .text-gray-600,
   .app-shell .text-slate-400,
+  .app-shell .text-stone-400 {
+    color: #8A9087 !important;
+  }
+
+  .app-shell .text-gray-500,
   .app-shell .text-slate-500,
-  .app-shell .text-slate-600 {
-    color: #A8A29E !important;
+  .app-shell .text-stone-500 {
+    color: #6B756C !important;
+  }
+
+  .app-shell .text-gray-600,
+  .app-shell .text-slate-600,
+  .app-shell .text-stone-600 {
+    color: #4A5B4C !important;
   }
 
   .app-shell .text-gray-700,
@@ -186,8 +222,11 @@
   .app-shell .text-gray-900,
   .app-shell .text-slate-700,
   .app-shell .text-slate-800,
-  .app-shell .text-slate-900 {
-    color: #FAFAF9 !important;
+  .app-shell .text-slate-900,
+  .app-shell .text-stone-700,
+  .app-shell .text-stone-800,
+  .app-shell .text-stone-900 {
+    color: #0D0E0B !important;
   }
 
   .app-shell [class~="border"],
@@ -200,18 +239,18 @@
   .app-shell .border-green-100,
   .app-shell .border-red-100,
   .app-shell .border-yellow-100 {
-    border-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(13, 14, 11, 0.12) !important;
   }
 
   .app-shell .shadow-sm {
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.22) !important;
+    box-shadow: 0 1px 2px rgba(13, 14, 11, 0.05) !important;
   }
 
   .app-shell .shadow,
   .app-shell .shadow-md,
   .app-shell .shadow-lg,
   .app-shell .shadow-xl {
-    box-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 16px 48px rgba(0,0,0,0.28) !important;
+    box-shadow: 0 1px 2px rgba(13, 14, 11, 0.06), 0 8px 24px rgba(13, 14, 11, 0.06) !important;
   }
 
   .app-shell .bg-indigo-600,
@@ -220,16 +259,19 @@
   .app-shell .bg-purple-700,
   .app-shell .bg-teal-400,
   .app-shell .bg-teal-500,
-  .app-shell .bg-teal-600 {
-    background-color: #F5A70B !important;
-    color: #1C1917 !important;
+  .app-shell .bg-teal-600,
+  .app-shell .bg-green-600,
+  .app-shell .bg-green-700 {
+    background-color: #1A452F !important;
+    color: #FAF9F5 !important;
   }
 
   .app-shell .hover\:bg-indigo-700:hover,
   .app-shell .hover\:bg-purple-700:hover,
   .app-shell .hover\:bg-teal-500:hover,
-  .app-shell .hover\:bg-teal-600:hover {
-    background-color: #D97706 !important;
+  .app-shell .hover\:bg-teal-600:hover,
+  .app-shell .hover\:bg-green-700:hover {
+    background-color: #123524 !important;
   }
 
   .app-shell .text-indigo-600,
@@ -239,8 +281,9 @@
   .app-shell .text-teal-400,
   .app-shell .text-teal-500,
   .app-shell .text-teal-300,
-  .app-shell .text-teal-200 {
-    color: #F5A70B !important;
+  .app-shell .text-teal-200,
+  .app-shell .text-green-600 {
+    color: #1A452F !important;
   }
 
   .app-shell .border-indigo-600,
@@ -249,25 +292,31 @@
   .app-shell .border-purple-700,
   .app-shell .border-teal-400,
   .app-shell .border-teal-500 {
-    border-color: #F5A70B !important;
+    border-color: #1A452F !important;
   }
 
   .app-shell .hover\:text-indigo-600:hover,
   .app-shell .hover\:text-indigo-700:hover,
   .app-shell .hover\:text-purple-600:hover,
+  .app-shell .hover\:text-purple-700:hover,
   .app-shell .hover\:text-teal-300:hover,
-  .app-shell .hover\:text-teal-400:hover {
-    color: #F5A70B !important;
+  .app-shell .hover\:text-teal-400:hover,
+  .app-shell .hover\:text-amber-400:hover,
+  .app-shell .hover\:text-amber-500:hover,
+  .app-shell .hover\:text-green-600:hover {
+    color: #1A452F !important;
   }
 
   .app-shell .hover\:border-indigo-300:hover,
-  .app-shell .hover\:border-teal-400\/30:hover {
-    border-color: #F5A70B !important;
+  .app-shell .hover\:border-teal-400\/30:hover,
+  .app-shell .hover\:border-amber-400\/20:hover,
+  .app-shell .hover\:border-amber-400\/40:hover {
+    border-color: rgba(66, 117, 88, 0.3) !important;
   }
 
   .app-shell .bg-teal-500\/10,
   .app-shell .bg-teal-500\/20 {
-    background-color: rgba(245, 158, 11, 0.1) !important;
+    background-color: rgba(66, 117, 88, 0.1) !important;
   }
 
   .app-shell .ring-teal-500\/20,
@@ -277,40 +326,80 @@
   .app-shell .focus\:ring-indigo-400:focus,
   .app-shell .focus\:ring-purple-400:focus,
   .app-shell .focus\:ring-purple-300:focus {
-    --tw-ring-color: rgba(245, 158, 11, 0.2) !important;
+    --tw-ring-color: rgba(66, 117, 88, 0.2) !important;
   }
 
   .app-shell .border-teal-400\/60,
   .app-shell .focus\:border-teal-400\/60:focus {
-    border-color: rgba(245, 158, 11, 0.6) !important;
+    border-color: rgba(66, 117, 88, 0.6) !important;
   }
 
   .app-shell .shadow-teal-500\/20 {
-    --tw-shadow-color: rgba(245, 158, 11, 0.2) !important;
+    --tw-shadow-color: rgba(66, 117, 88, 0.15) !important;
   }
 
   .app-shell .accent-purple-600,
   .app-shell .accent-indigo-400 {
-    accent-color: #F5A70B !important;
+    accent-color: #1A452F !important;
+  }
+
+  /* Opacity-based utilities that were tuned for a dark theme */
+  .app-shell .bg-white\/5 {
+    background-color: rgba(13, 14, 11, 0.05) !important;
+  }
+  .app-shell .bg-white\/10 {
+    background-color: rgba(13, 14, 11, 0.08) !important;
+  }
+  .app-shell .bg-white\/20 {
+    background-color: rgba(13, 14, 11, 0.12) !important;
+  }
+  .app-shell .hover\:bg-white\/5:hover {
+    background-color: rgba(13, 14, 11, 0.05) !important;
+  }
+  .app-shell .hover\:bg-white\/10:hover {
+    background-color: rgba(13, 14, 11, 0.08) !important;
+  }
+  .app-shell .hover\:bg-white\/20:hover {
+    background-color: rgba(13, 14, 11, 0.12) !important;
+  }
+  .app-shell .border-white\/10 {
+    border-color: rgba(13, 14, 11, 0.10) !important;
+  }
+  .app-shell .bg-bg\/10 {
+    background-color: rgba(66, 117, 88, 0.08) !important;
+  }
+  .app-shell .text-bg\/60 {
+    color: rgba(13, 14, 11, 0.6) !important;
+  }
+  .app-shell .hover\:text-bg:hover {
+    color: #0D0E0B !important;
+  }
+  .app-shell .hover\:text-white:hover,
+  .app-shell .text-stone-200 {
+    color: #0D0E0B !important;
+  }
+  .app-shell .bg-black\/20 {
+    background-color: rgba(13, 14, 11, 0.08) !important;
   }
 
   /* Legacy inputs — excluded once a component uses `.input` */
   .app-shell input:not(.input),
   .app-shell select:not(.input),
   .app-shell textarea:not(.input) {
-    @apply rounded-xl border border-white/10 bg-white/5 text-ink outline-none transition;
-    caret-color: #F5A70B;
+    @apply rounded-sm border border-line text-ink outline-none transition;
+    background-color: #FFFFFF;
+    caret-color: #1A452F;
   }
   .app-shell input:not(.input)::placeholder,
   .app-shell textarea:not(.input)::placeholder {
-    color: #7D7670;
+    color: #7D8778;
   }
   .app-shell input:not(.input):focus,
   .app-shell select:not(.input):focus,
   .app-shell textarea:not(.input):focus {
-    border-color: rgba(245, 158, 11, 0.6) !important;
-    --tw-ring-color: rgba(245, 158, 11, 0.2) !important;
-    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2) !important;
+    border-color: rgba(66, 117, 88, 0.6) !important;
+    --tw-ring-color: rgba(66, 117, 88, 0.2) !important;
+    box-shadow: 0 0 0 2px rgba(66, 117, 88, 0.2) !important;
   }
 
   /* Legacy surfaces */
@@ -318,7 +407,8 @@
     @apply bg-surface border border-line shadow-card;
   }
   .surface-soft {
-    @apply bg-white/5 border border-line;
+    @apply border border-line shadow-card;
+    background-color: #FFFFFF;
   }
 
   /* Legacy buttons */
@@ -326,7 +416,8 @@
     @apply btn bg-accent text-bg hover:bg-accent-hover;
   }
   .button-secondary {
-    @apply btn border border-line bg-white/5 text-ink hover:bg-white/10;
+    @apply btn border border-line text-ink hover:bg-surface-soft;
+    background-color: #FFFFFF;
   }
 
   .badge-soft {

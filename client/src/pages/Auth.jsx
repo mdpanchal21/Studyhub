@@ -2,12 +2,11 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import toast from 'react-hot-toast'
 
-const FEATURES = [
-  { icon: '🤝', text: 'Real-time study rooms with live chat' },
-  { icon: '🤖', text: 'AI doubts, flashcards & quizzes' },
-  { icon: '🗺️', text: 'Personal AI-generated roadmaps' },
-  { icon: '📹', text: 'Group video study sessions' },
-]
+const BookIcon = (
+  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+  </svg>
+)
 
 export default function Auth() {
   const { login, register, oauthLogin } = useAuth()
@@ -51,97 +50,108 @@ export default function Auth() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8">
-      <div className="card w-full max-w-4xl overflow-hidden shadow-panel grid lg:grid-cols-2">
-        {/* Brand panel */}
-        <div className="hidden lg:flex flex-col justify-between p-8 bg-surface-hover border-r border-line">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent text-bg text-lg font-extrabold shadow-glow">
-                S
-              </span>
-              <div>
-                <p className="text-lg font-bold leading-tight">StudyHub</p>
-                <p className="text-xs text-ink-muted">Study together, grow together</p>
-              </div>
-            </div>
-            <p className="mt-8 text-2xl font-bold leading-snug">
-              Turn study groups into{' '}
-              <span className="text-accent">a real learning platform.</span>
-            </p>
+    <div className="grid min-h-screen md:grid-cols-2">
+      {/* Brand panel */}
+      <div className="hidden flex-col justify-between border-r border-line bg-surface p-10 md:flex">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent text-bg">
+            {BookIcon}
           </div>
-          <ul className="space-y-3">
-            {FEATURES.map((f) => (
-              <li key={f.text} className="flex items-center gap-3 text-sm text-ink-muted">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 text-base">
-                  {f.icon}
-                </span>
-                {f.text}
-              </li>
-            ))}
-          </ul>
+          <span className="font-display text-sm font-bold text-ink">StudyHub</span>
         </div>
-
-        {/* Form panel */}
-        <div className="p-8">
-          <div className="lg:hidden mb-6 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-bg font-extrabold shadow-glow">
-              S
-            </span>
-            <p className="text-lg font-bold">StudyHub</p>
-          </div>
-
-          <h1 className="text-2xl font-bold">{isLogin ? 'Welcome back' : 'Create your account'}</h1>
-          <p className="text-sm text-ink-muted mt-1">
-            {isLogin
-              ? 'Log in to continue your study journey.'
-              : 'Join a platform built for focused, collaborative learning.'}
+        <div className="ruled-paper rounded-sm p-6">
+          <p className="font-display text-3xl leading-tight font-bold text-ink">
+            Every note,
+            <br />
+            every doubt,
+            <br />
+            one archive.
           </p>
+          <p className="mt-4 max-w-sm text-sm text-ink-muted">
+            Rooms, files, flashcards, quizzes and roadmaps for your study group.
+          </p>
+        </div>
+        <p className="tab-label text-ink-muted">Collaborative study workspace</p>
+      </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      {/* Form panel */}
+      <div className="flex items-center justify-center bg-bg p-6">
+        <form onSubmit={handleSubmit} className="w-full max-w-sm">
+          <p className="tab-label text-ink-muted">
+            {isLogin ? 'Welcome back' : 'New here'}
+          </p>
+          <h1 className="mt-2 font-display text-2xl font-bold text-ink">
+            {isLogin ? 'Sign in to StudyHub' : 'Create your account'}
+          </h1>
+
+          <div className="mt-6 space-y-4">
             {!isLogin && (
+              <div className="space-y-1.5">
+                <label htmlFor="name" className="block text-sm font-medium text-ink">
+                  Name
+                </label>
+                <input
+                  id="name"
+                  type="text"
+                  className="input"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  required
+                />
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="block text-sm font-medium text-ink">
+                Email
+              </label>
               <input
-                type="text"
-                placeholder="Full Name"
+                id="email"
+                type="email"
                 className="input"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required
               />
-            )}
-            <input
-              type="email"
-              placeholder="Email"
-              className="input"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              required
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              className="input"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              required
-            />
-            <button type="submit" disabled={loading} className="btn-primary w-full">
-              {loading ? 'Please wait...' : isLogin ? 'Login' : 'Register'}
-            </button>
-          </form>
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="block text-sm font-medium text-ink">
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                className="input"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" disabled={loading} className="btn-primary mt-6 w-full">
+            {loading ? 'Please wait…' : isLogin ? 'Sign in' : 'Create account'}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleMode}
+            className="mt-4 w-full text-center text-sm text-ink-muted hover:text-ink"
+          >
+            {isLogin ? 'No account? Create one' : 'Already have an account? Sign in'}
+          </button>
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-line" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-surface px-2 text-ink-faint">or continue with</span>
+              <span className="bg-bg px-2 text-ink-faint">or continue with</span>
             </div>
           </div>
 
           <a
             href="/api/auth/google"
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-line bg-white/5 px-4 py-2.5 text-sm font-medium text-ink hover:bg-white/10 transition-colors"
+            className="flex w-full items-center justify-center gap-3 rounded-sm border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-soft"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
@@ -151,17 +161,7 @@ export default function Auth() {
             </svg>
             Continue with Google
           </a>
-
-          <p className="text-center mt-5 text-sm text-ink-muted">
-            {isLogin ? "Don't have an account? " : 'Already have an account? '}
-            <button
-              onClick={toggleMode}
-              className="text-accent hover:text-accent-hover font-medium hover:underline"
-            >
-              {isLogin ? 'Register' : 'Login'}
-            </button>
-          </p>
-        </div>
+        </form>
       </div>
     </div>
   )

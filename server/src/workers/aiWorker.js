@@ -4,6 +4,7 @@ import Doubt from '../models/Doubt.js'
 import Flashcard from '../models/Flashcard.js'
 import { getIO } from '../socket/index.js'
 import { BULLMQ_CONNECTION } from '../config/redis.js'
+import { logActivity } from '../utils/activity.js'
 
 const processAIJob = async (job) => {
   const { type } = job.data
@@ -29,6 +30,12 @@ const processAIJob = async (job) => {
         created.push(doc)
       }
       console.log(`Generated ${cards.length} flashcards for: ${topic}`)
+      await logActivity({
+        userId,
+        type: 'flashcards_created',
+        roomId,
+        meta: { topic, count: created.length },
+      })
       if (io && userId) {
         io.to(userId.toString()).emit('flashcard-ai-complete', { flashcards: created, topic })
       }

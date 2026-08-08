@@ -1,7 +1,11 @@
 import axios from 'axios'
 
+const API_BASE_URL = import.meta.env.DEV
+  ? '/api'
+  : (import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api')
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -40,10 +44,13 @@ export const roomAPI = {
   create: (data) => api.post('/rooms', data),
   getAll: (params) => api.get('/rooms', { params }),
   getOne: (id) => api.get(`/rooms/${id}`),
+  preview: (id) => api.get(`/rooms/${id}/preview`),
   getByCode: (inviteCode) => api.get(`/rooms/by-code/${inviteCode}`),
   getHistory: (params) => api.get('/rooms/history', { params }),
   join: (inviteCode) => api.post('/rooms/join', { inviteCode }),
-  requestJoin: (inviteCode) => api.post('/rooms/request-join', { inviteCode }),
+  requestJoin: (id) => api.post(`/rooms/${id}/request-join`),
+  pin: (id) => api.post(`/rooms/${id}/pin`),
+  unpin: (id) => api.post(`/rooms/${id}/unpin`),
   leave: (id) => api.post(`/rooms/${id}/leave`),
   delete: (id) => api.delete(`/rooms/${id}`),
   deactivate: (id) => api.post(`/rooms/${id}/deactivate`),
@@ -97,6 +104,14 @@ export const quizAPI = {
   getOne: (id) => api.get(`/quizzes/${id}`),
 }
 
+export const dashboardAPI = {
+  get: () => api.get('/dashboard'),
+}
+
+export const activityAPI = {
+  get: (params) => api.get('/activity', { params }),
+}
+
 export const roadmapAPI = {
   list: (params) => api.get('/roadmaps', { params }),
   getLatest: () => api.get('/roadmaps/latest'),
@@ -112,7 +127,7 @@ export const fileAPI = {
   delete: (id) => api.delete(`/files/${id}`),
   download: async (id, fileName, fileUrl) => {
     const token = localStorage.getItem('token')
-    const res = await fetch(`/api/files/download?url=${encodeURIComponent(fileUrl || '')}&fileName=${encodeURIComponent(fileName || 'download')}`, {
+    const res = await fetch(`${API_BASE_URL}/files/download?url=${encodeURIComponent(fileUrl || '')}&fileName=${encodeURIComponent(fileName || 'download')}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
     if (!res.ok) throw new Error('Download failed')

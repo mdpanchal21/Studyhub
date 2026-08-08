@@ -1,6 +1,7 @@
 import Doubt from '../models/Doubt.js'
 import { getAIResponse } from '../config/ai.js'
 import { addAIJob } from '../queues/aiQueue.js'
+import { logActivity } from '../utils/activity.js'
 
 export const createDoubt = async (req, res) => {
   try {
@@ -13,6 +14,12 @@ export const createDoubt = async (req, res) => {
     })
     const populated = await doubt.populate('user', 'name email avatar')
     await addAIJob({ doubtId: doubt._id, title, description })
+    await logActivity({
+      userId: req.user._id,
+      type: 'doubt_asked',
+      roomId: req.params.roomId,
+      meta: { title },
+    })
     res.status(201).json({ doubt: populated })
   } catch (error) {
     res.status(500).json({ message: error.message })
@@ -71,6 +78,12 @@ export const resolveDoubt = async (req, res) => {
     if (!doubt) {
       return res.status(404).json({ message: 'Doubt not found' })
     }
+    await logActivity({
+      userId: req.user._id,
+      type: 'doubt_resolved',
+      roomId: doubt.room,
+      meta: { title: doubt.title },
+    })
     res.json({ doubt })
   } catch (error) {
     res.status(500).json({ message: error.message })

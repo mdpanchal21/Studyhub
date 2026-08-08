@@ -45,7 +45,7 @@ export default function Flashcards() {
   }, [])
 
   useEffect(() => {
-    roomAPI.getAll().then((res) => setRooms(res.data.rooms)).catch(() => {})
+    roomAPI.getAll({ page: 1, limit: 50, mine: true }).then((res) => setRooms(res.data.rooms)).catch(() => {})
     loadQuizzes(1)
   }, [loadQuizzes])
 

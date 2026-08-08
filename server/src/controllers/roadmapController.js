@@ -1,5 +1,6 @@
 import Roadmap from '../models/Roadmap.js'
 import { getAIResponse, getAIResponseStream } from '../config/ai.js'
+import { logActivity } from '../utils/activity.js'
 
 const parseList = (value) => {
   if (!value) return []
@@ -337,6 +338,12 @@ Make the roadmap practical, beginner-friendly, and interview-focused.`
         completedTasks: 0,
         totalTasks: countTasks(plan),
       },
+    })
+
+    await logActivity({
+      userId: req.user._id,
+      type: 'roadmap_generated',
+      meta: { title: roadmap.title, targetRole },
     })
 
     res.status(201).json({ roadmap })

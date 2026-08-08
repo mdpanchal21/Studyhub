@@ -4,6 +4,7 @@ import { checkRoomMember, checkRoomRole } from '../middleware/rbac.js'
 import {
   createRoom, getRooms, getRoom, getRoomByCode, joinRoom, leaveRoom, deleteRoom, kickMember,
   getPendingRequests, acceptJoinRequest, declineJoinRequest, deactivateRoom, getRoomHistory,
+  getRoomPreview, requestJoinById, pinRoom, unpinRoom,
 } from '../controllers/roomController.js'
 
 const router = Router()
@@ -14,8 +15,12 @@ router.post('/', createRoom)
 router.get('/', getRooms)
 router.get('/history', getRoomHistory)
 router.post('/join', joinRoom)
+router.get('/:id/preview', getRoomPreview)
+router.post('/:id/request-join', requestJoinById)
 router.use('/:id', checkRoomMember)
 router.get('/:id', getRoom)
+router.post('/:id/pin', pinRoom)
+router.post('/:id/unpin', unpinRoom)
 router.post('/:id/leave', leaveRoom)
 router.delete('/:id', deleteRoom)
 

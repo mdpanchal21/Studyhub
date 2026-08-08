@@ -502,6 +502,7 @@ export default function Room() {
     try {
       await roomAPI.leave(id)
       toast.success('Left room')
+      window.dispatchEvent(new Event('pinned-rooms-updated'))
       navigate('/')
     } catch {
       toast.error('Failed to leave room')
@@ -512,9 +513,26 @@ export default function Room() {
     try {
       await roomAPI.deactivate(id)
       toast.success('Room deactivated')
+      window.dispatchEvent(new Event('pinned-rooms-updated'))
       navigate('/')
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to deactivate')
+    }
+  }
+
+  const handleTogglePin = async () => {
+    const pinned = room?.pinned
+    try {
+      if (pinned) {
+        await roomAPI.unpin(id)
+      } else {
+        await roomAPI.pin(id)
+      }
+      window.dispatchEvent(new Event('pinned-rooms-updated'))
+      setRoom((prev) => (prev ? { ...prev, pinned: !pinned } : prev))
+      toast.success(pinned ? 'Room unpinned' : 'Room pinned')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update pin')
     }
   }
 
@@ -603,30 +621,30 @@ export default function Room() {
       <div className="flex-1 min-w-0 flex flex-col card overflow-hidden">
         <div className="border-b border-line px-5 py-4">
           <div className="flex gap-6">
-            <Skeleton height={32} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
-            <Skeleton height={32} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
-            <Skeleton height={32} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
-            <Skeleton height={32} width={120} baseColor="#3A3531" highlightColor="#4A4440" />
+            <Skeleton height={32} width={80} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+            <Skeleton height={32} width={80} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+            <Skeleton height={32} width={80} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+            <Skeleton height={32} width={120} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
           </div>
         </div>
         <div className="flex-1 p-4 space-y-4">
-          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={60} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={60} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={60} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={60} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={60} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
         </div>
       </div>
       <div className="w-full lg:w-80 space-y-4">
         <div className="card card-body">
-          <Skeleton height={24} width="60%" className="mb-2" baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={14} width={80} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={24} width="60%" className="mb-2" baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={14} width={80} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
         </div>
         <div className="card card-body space-y-3">
-          <Skeleton height={16} width={100} baseColor="#3A3531" highlightColor="#4A4440" />
-          <Skeleton height={32} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={16} width={100} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
+          <Skeleton height={32} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
         </div>
         <div className="card card-body">
-          <Skeleton height={32} baseColor="#3A3531" highlightColor="#4A4440" />
+          <Skeleton height={32} baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)" />
         </div>
       </div>
     </div>
@@ -677,6 +695,16 @@ export default function Room() {
                   Deactivate
                 </button>
               )}
+              <button
+                onClick={handleTogglePin}
+                className={`btn-secondary btn-sm ${room.pinned ? 'text-accent' : ''}`}
+                title={room.pinned ? 'Unpin room' : 'Pin room'}
+              >
+                <svg className="w-4 h-4" fill={room.pinned ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" />
+                </svg>
+                {room.pinned ? 'Pinned' : 'Pin'}
+              </button>
               <span className="relative group">
                 <button
                   onClick={() => {
@@ -685,7 +713,7 @@ export default function Room() {
                   }}
                   className="btn-secondary btn-sm font-mono"
                 >
-                  #{room.inviteCode}
+                  {room.inviteCode}
                 </button>
                 <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-surface text-ink text-[10px] px-2 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none border border-line">
                   Copy invite link

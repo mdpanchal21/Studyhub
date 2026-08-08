@@ -1,13 +1,21 @@
 import { Server } from 'socket.io'
+import { createAdapter } from '@socket.io/redis-adapter'
 import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
 import Message from '../models/Message.js'
+import redis from '../config/redis.js'
 
 let io
 
 export const getIO = () => io
 
 const setupSocket = (server, app) => {
+  const subClient = redis.duplicate()
+  subClient.on('error', (err) => {
+    if (err.code === 'ECONNRESET' || err.message?.includes('ECONNRESET')) return
+    console.error('Socket subClient Redis error:', err.message || err)
+  })
+
   io = new Server(server, {
     cors: {
       origin: process.env.CLIENT_URL.split(','),
@@ -16,6 +24,8 @@ const setupSocket = (server, app) => {
     },
     transports: ['polling', 'websocket'],
   })
+
+  io.adapter(createAdapter(redis, subClient))
 
   app.set('io', io)
 
