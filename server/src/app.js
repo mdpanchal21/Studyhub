@@ -24,6 +24,9 @@ import activityRoutes from './routes/activity.js'
 
 const app = express()
 
+// Enable trust proxy for rate limiting behind Render/reverse proxies
+app.set('trust proxy', 1)
+
 app.use(cors({ origin: process.env.CLIENT_URL.split(','), credentials: true }))
 app.use(express.json())
 app.use(cookieParser())

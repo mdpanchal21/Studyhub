@@ -22,7 +22,11 @@ function ProtectedRoute({ children }) {
 }
 
 export default function App() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return <Loading />
+  }
 
   return (
     <div className="app-shell">
@@ -39,6 +43,7 @@ export default function App() {
             <Route path="/flashcards" element={<ProtectedRoute><Flashcards /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </AppShell>
       ) : (
