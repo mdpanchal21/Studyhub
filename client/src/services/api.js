@@ -32,6 +32,10 @@ api.interceptors.response.use(
 export const authAPI = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
+  verifyEmail: (token) => api.post('/auth/verify-email', { token }),
+  resendVerification: (email) => api.post('/auth/resend-verification', { email }),
+  forgotPassword: (email) => api.post('/auth/forgot-password', { email }),
+  resetPassword: (token, newPassword) => api.post('/auth/reset-password', { token, newPassword }),
   getMe: () => api.get('/auth/me'),
   updateMe: (data) => api.patch('/auth/me', data),
   uploadAvatar: (formData) => api.post('/auth/me/avatar', formData, {

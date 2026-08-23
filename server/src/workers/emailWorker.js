@@ -29,7 +29,7 @@ const processEmailJob = async (job) => {
     return { skipped: true }
   }
   await transporter.sendMail({
-    from: '"StudyHub" <noreply@studyhub.app>',
+    from: process.env.SMTP_FROM || '"StudyHub" <noreply@studyhub.app>',
     to: job.data.to,
     subject: job.data.subject,
     html: job.data.html,

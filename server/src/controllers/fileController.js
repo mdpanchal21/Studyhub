@@ -111,8 +111,12 @@ export const deleteFile = async (req, res) => {
       return res.status(403).json({ message: 'Only the uploader can delete this file' })
     }
 
-    const publicId = file.fileUrl.split('/').slice(-1)[0].split('.')[0]
-    await cloudinary.uploader.destroy(`studyhub/${file.room}/${publicId}`).catch(() => {})
+    try {
+      const publicId = file.fileUrl.split('/').slice(-1)[0].split('.')[0]
+      await cloudinary.uploader.destroy(`studyhub/${file.room}/${publicId}`)
+    } catch (e) {
+      console.warn('[File Delete] Cloudinary cleanup failed (ignored):', e.message || e)
+    }
 
     await file.deleteOne()
 

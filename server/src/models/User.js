@@ -9,6 +9,7 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
   googleId: { type: String },
   githubId: { type: String },
+  isVerified: { type: Boolean, default: false },
   studyStreak: { type: Number, default: 0 },
   lastStudyDate: { type: Date },
   totalStudyMinutes: { type: Number, default: 0 },

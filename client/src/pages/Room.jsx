@@ -315,6 +315,9 @@ export default function Room() {
       onSocketEvent('file-deleted', ({ fileId }) => {
         setFiles((prev) => prev.filter((f) => f._id !== fileId))
       }),
+      onSocketEvent('message-deleted', ({ messageId }) => {
+        setMessages((prev) => prev.filter((m) => m._id !== messageId))
+      }),
     ]
 
     return () => {
@@ -384,6 +387,20 @@ export default function Room() {
     } catch {
       setMessages((prev) => prev.filter((m) => m._id !== tempId))
       toast.error('Failed to send file')
+    }
+  }, [id])
+
+  const handleDeleteMessage = useCallback(async (messageId, fileRef) => {
+    const socket = getSocket()
+    try {
+      await messageAPI.delete(id, messageId)
+      setMessages((prev) => prev.filter((m) => m._id !== messageId))
+      socket?.emit('delete-message', { roomId: id, messageId })
+      if (fileRef) {
+        setFiles((prev) => prev.filter((f) => f._id !== fileRef))
+      }
+    } catch {
+      toast.error('Failed to delete message')
     }
   }, [id])
 
@@ -750,6 +767,7 @@ export default function Room() {
                 hasMore={hasMoreMessages}
                 loadingOlder={loadingOlder}
                 onFilePreview={setFilePreview}
+                onDelete={handleDeleteMessage}
               />
               <TypingIndicator users={typingUsers} />
               <MessageInput onSend={handleSendMessage} onTyping={handleTyping} roomId={id} onSendFile={handleSendFile} />

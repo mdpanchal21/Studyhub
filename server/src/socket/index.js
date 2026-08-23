@@ -80,6 +80,11 @@ const setupSocket = (server, app) => {
       socket.to(roomId).emit('new-message', message)
     })
 
+    socket.on('delete-message', (data) => {
+      if (!data?.roomId || !data?.messageId) return
+      socket.to(data.roomId).emit('message-deleted', { messageId: data.messageId, roomId: data.roomId })
+    })
+
     socket.on('typing', (data) => {
       socket.to(data.roomId).emit('user-typing', {
         userId: socket.user._id,

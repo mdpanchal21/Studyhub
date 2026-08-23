@@ -1,4 +1,6 @@
 import Message from '../models/Message.js'
+import File from '../models/File.js'
+import cloudinary from '../config/cloudinary.js'
 
 export const getMessages = async (req, res) => {
   try {
@@ -56,7 +58,28 @@ export const deleteMessage = async (req, res) => {
     if (message.sender.toString() !== req.user._id.toString() && req.memberRole !== 'admin') {
       return res.status(403).json({ message: 'Not authorized' })
     }
+
+    if (message.fileRef) {
+      const file = await File.findById(message.fileRef)
+      if (file) {
+        try {
+          const publicId = file.fileUrl.split('/').slice(-1)[0].split('.')[0]
+          await cloudinary.uploader.destroy(`studyhub/${file.room}/${publicId}`)
+        } catch (e) {
+          console.warn('[Message Delete] Cloudinary cleanup failed (ignored):', e.message || e)
+        }
+        await file.deleteOne()
+      }
+    }
+
+    const roomId = message.room.toString()
     await message.deleteOne()
+
+    const io = req.app.get('io')
+    if (io) {
+      io.to(roomId).emit('message-deleted', { messageId: req.params.id, roomId })
+    }
+
     res.json({ message: 'Message deleted' })
   } catch (error) {
     res.status(500).json({ message: error.message })
