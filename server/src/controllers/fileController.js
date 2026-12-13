@@ -140,7 +140,17 @@ export const downloadFile = async (req, res) => {
     }
 
     const decodedUrl = decodeURIComponent(url)
-    const name = fileName || 'download'
+
+    const file = await File.findOne({ fileUrl: decodedUrl })
+    if (!file) {
+      return res.status(404).json({ message: 'File not found' })
+    }
+    const room = await Room.findOne({ _id: file.room, isActive: true, 'members.user': req.user._id }).select('_id')
+    if (!room) {
+      return res.status(403).json({ message: 'Not a member of this room' })
+    }
+
+    const name = fileName || file.fileName || 'download'
     console.log('[Download] original URL:', decodedUrl)
 
     const parts = decodedUrl.split('/upload/')

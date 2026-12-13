@@ -5,13 +5,14 @@ import Flashcard from '../models/Flashcard.js'
 import { getIO } from '../socket/index.js'
 import { BULLMQ_CONNECTION } from '../config/redis.js'
 import { logActivity } from '../utils/activity.js'
+import { buildDoubtPrompt, buildFlashcardPrompt } from '../utils/prompts.js'
 
 const processAIJob = async (job) => {
   const { type } = job.data
 
   if (type === 'flashcard') {
     const { userId, roomId, topic } = job.data
-    const prompt = `Generate 10 flashcards about "${topic}" in JSON format [{"question": "...", "answer": "..."}]`
+    const prompt = buildFlashcardPrompt(topic)
     const io = getIO()
 
     try {
@@ -56,7 +57,7 @@ const processAIJob = async (job) => {
     if (!doubt) return { skipped: true }
 
     const roomId = doubt.room.toString()
-    const prompt = `Answer this doubt in detail:\nTitle: ${title}\nDescription: ${description}`
+    const prompt = buildDoubtPrompt({ title, description })
 
     try {
       const result = await getAIResponseStream(prompt, (chunk) => {

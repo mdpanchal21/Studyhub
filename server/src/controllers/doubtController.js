@@ -84,6 +84,10 @@ export const resolveDoubt = async (req, res) => {
       roomId: doubt.room,
       meta: { title: doubt.title },
     })
+    req.app.get('io')?.to(doubt.room.toString()).emit('doubt-update', {
+      doubtId: doubt._id.toString(),
+      status: 'resolved',
+    })
     res.json({ doubt })
   } catch (error) {
     res.status(500).json({ message: error.message })

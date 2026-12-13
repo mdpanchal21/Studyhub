@@ -153,6 +153,14 @@ export default function Roadmap() {
         }),
       })
 
+      // Validation (400), quota (429) and auth errors come back as plain JSON, not a stream.
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}))
+        toast.error(body.message || 'Failed to generate roadmap')
+        setGenerating(false)
+        return
+      }
+
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
       let chunkBuf = ''
@@ -257,6 +265,7 @@ export default function Roadmap() {
                 <input
                   type="number"
                   min="1"
+                  max="16"
                   placeholder="2"
                   value={roadmapForm.hoursPerDay}
                   onChange={(e) => setRoadmapForm((prev) => ({ ...prev, hoursPerDay: e.target.value }))}
@@ -270,6 +279,7 @@ export default function Roadmap() {
                 <input
                   type="number"
                   min="1"
+                  max="52"
                   placeholder="4"
                   value={roadmapForm.durationWeeks}
                   onChange={(e) => setRoadmapForm((prev) => ({ ...prev, durationWeeks: e.target.value }))}

@@ -28,7 +28,13 @@ export const getNotifications = async (req, res) => {
 
 export const markRead = async (req, res) => {
   try {
-    await Notification.findByIdAndUpdate(req.params.id, { isRead: true })
+    const notification = await Notification.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id },
+      { isRead: true }
+    )
+    if (!notification) {
+      return res.status(404).json({ message: 'Notification not found' })
+    }
     res.json({ message: 'Marked as read' })
   } catch (error) {
     res.status(500).json({ message: error.message })

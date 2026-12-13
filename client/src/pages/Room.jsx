@@ -191,7 +191,7 @@ export default function Room() {
   useEffect(() => {
     const unsubs = [
       onSocketEvent('new-message', (msg) => {
-        setMessages((prev) => [...prev, msg])
+        setMessages((prev) => (prev.some((m) => m._id === msg._id) ? prev : [...prev, msg]))
       }),
       onSocketEvent('user-typing', ({ userId, name }) => {
         if (userId !== userRef.current?._id) {
@@ -326,18 +326,15 @@ export default function Room() {
   }, [id, navigate])
 
   const handleSendMessage = useCallback(async (content) => {
-    const socket = getSocket()
     try {
       const res = await messageAPI.send(id, { content, type: 'text' })
       setMessages((prev) => [...prev, res.data.message])
-      socket?.emit('broadcast-message', { roomId: id, message: res.data.message })
     } catch {
       toast.error('Failed to send')
     }
   }, [id])
 
   const handleSendFile = useCallback(async (file) => {
-    const socket = getSocket()
     const currentUser = userRef.current
     const tempId = `temp-${Date.now()}`
     const isImage = file.type.startsWith('image/')
@@ -381,7 +378,6 @@ export default function Room() {
         return prev.map((m) => (m._id === tempId ? msgRes.data.message : m))
       })
 
-      socket?.emit('broadcast-message', { roomId: id, message: msgRes.data.message })
 
       if (optimisticMsg.localUrl) URL.revokeObjectURL(optimisticMsg.localUrl)
     } catch {
@@ -391,11 +387,9 @@ export default function Room() {
   }, [id])
 
   const handleDeleteMessage = useCallback(async (messageId, fileRef) => {
-    const socket = getSocket()
     try {
       await messageAPI.delete(id, messageId)
       setMessages((prev) => prev.filter((m) => m._id !== messageId))
-      socket?.emit('delete-message', { roomId: id, messageId })
       if (fileRef) {
         setFiles((prev) => prev.filter((f) => f._id !== fileRef))
       }
@@ -442,8 +436,8 @@ export default function Room() {
         setUserFilter('')
       }
       toast.success('Doubt asked! AI is thinking...')
-    } catch {
-      toast.error('Failed to submit doubt')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to submit doubt')
     }
   }
 
@@ -453,8 +447,6 @@ export default function Room() {
       setDoubts((prev) => prev.map((d) =>
         d._id === doubtId ? { ...d, status: 'resolved' } : d
       ))
-      const socket = getSocket()
-      socket?.emit('doubt-resolved', { roomId: id, doubtId })
       toast.success('Doubt resolved')
     } catch {
       toast.error('Failed to resolve')
@@ -572,11 +564,9 @@ export default function Room() {
   }
 
   const handleStartRoomSession = async () => {
-    const socket = getSocket()
     try {
       const res = await roomSessionAPI.start(id, room?.topic || '')
       setRoomSession(res.data.session)
-      socket?.emit('session-started', { roomId: id, session: res.data.session })
       toast.success('Study session started!')
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to start')
@@ -584,11 +574,9 @@ export default function Room() {
   }
 
   const handleJoinSession = async () => {
-    const socket = getSocket()
     try {
       const res = await roomSessionAPI.join(id)
       setRoomSession(res.data.session)
-      socket?.emit('session-joined', { roomId: id, session: res.data.session })
       toast.success('Joined session!')
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to join')
@@ -596,15 +584,12 @@ export default function Room() {
   }
 
   const handleLeaveSession = async () => {
-    const socket = getSocket()
     try {
       const res = await roomSessionAPI.leave(id)
       if (res.data.lastMember) {
         setRoomSession(null)
-        socket?.emit('session-ended', { roomId: id })
       } else {
         setRoomSession(res.data.session)
-        socket?.emit('session-left', { roomId: id, session: res.data.session })
       }
       toast.success('Left session')
     } catch (err) {
@@ -613,11 +598,9 @@ export default function Room() {
   }
 
   const handleEndRoomSession = async () => {
-    const socket = getSocket()
     try {
       await roomSessionAPI.end(id)
       setRoomSession(null)
-      socket?.emit('session-ended', { roomId: id })
       toast.success('Session ended!')
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to end')
@@ -822,10 +805,10 @@ export default function Room() {
                     try {
                       await flashcardAPI.generate(id, input.value.trim())
                       input.value = ''
-                    } catch {
+                    } catch (err) {
                       setGeneratingFlashcards(false)
                       setFlashcardStream('')
-                      toast.error('Generation failed')
+                      toast.error(err.response?.data?.message || 'Generation failed')
                     }
                   }}
                   className={`btn-primary ${generatingFlashcards ? 'opacity-50 cursor-not-allowed' : ''}`}
