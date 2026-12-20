@@ -3,14 +3,16 @@ import crypto from 'crypto'
 import User from '../models/User.js'
 import { generateToken } from '../utils/token.js'
 
-const CLIENT_URL = process.env.CLIENT_URL?.split(',')[0].trim() || 'http://localhost:5173'
-const SERVER_URL = process.env.SERVER_URL || 'http://localhost:5000'
+const CLIENT_URL = process.env.CLIENT_URL?.split(',')[0].trim().replace(/\/$/, '') || 'http://localhost:5173'
+const rawServerUrl = process.env.SERVER_URL || 'http://localhost:5000'
+const SERVER_URL = rawServerUrl.replace(/\/$/, '')
 
 const router = Router()
 
 router.get('/google', (req, res) => {
   const state = crypto.randomBytes(16).toString('hex')
   const redirectUri = `${SERVER_URL}/api/auth/google/callback`
+  console.log('[Google OAuth] Initiating redirect_uri:', redirectUri)
 
   res.cookie('oauth_state', state, {
     httpOnly: true,
@@ -88,10 +90,11 @@ router.get('/google/callback', async (req, res) => {
       user = await User.findOne({ email })
       if (user) {
         user.googleId = googleId
+        user.isVerified = true
         if (!user.avatar) user.avatar = avatar
         await user.save()
       } else {
-        user = await User.create({ name, email, googleId, avatar })
+        user = await User.create({ name, email, googleId, avatar, isVerified: true })
       }
     }
 

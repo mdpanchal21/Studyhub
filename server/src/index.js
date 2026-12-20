@@ -10,6 +10,12 @@ import { startEmailWorker } from './workers/emailWorker.js'
 const PORT = process.env.PORT || 5000
 
 process.on('unhandledRejection', (reason) => {
+  const msg = reason?.message || String(reason)
+  // Cloudinary network blips are already handled per-request; don't crash/noise
+  if (msg.includes('ENOTFOUND') && msg.includes('cloudinary')) {
+    console.warn('[UnhandledRejection suppressed] Cloudinary network:', msg)
+    return
+  }
   console.error('Unhandled Rejection:', reason)
 })
 

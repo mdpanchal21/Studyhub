@@ -23,3 +23,19 @@ export const aiLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: 'Too many AI requests. Please try again after 1 hour.' },
 })
+
+export const verificationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many verification attempts. Please try again later.' },
+})
+
+export const passwordResetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many password reset attempts. Please try again later.' },
+})

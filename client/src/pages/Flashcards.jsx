@@ -96,7 +96,7 @@ export default function Flashcards() {
       await flashcardAPI.generate(selectedRoom, topic.trim())
       toast.success('Generating...')
       fallbackRef.current = setTimeout(() => fetchFlashcards(selectedRoom), 30000)
-    } catch { toast.error('Generation failed') }
+    } catch (err) { toast.error(err.response?.data?.message || 'Generation failed') }
     finally { setLoading(false) }
   }
 
@@ -109,7 +109,7 @@ export default function Flashcards() {
       const res = await aiAPI.quiz(selectedTopics.join(', '), 5, selectedRoom, selectedTopics)
       setQuizQuestions(res.data.questions)
       setMode('quiz')
-    } catch { toast.error('Failed to generate quiz') }
+    } catch (err) { toast.error(err.response?.data?.message || 'Failed to generate quiz') }
     finally { setLoading(false) }
   }
 

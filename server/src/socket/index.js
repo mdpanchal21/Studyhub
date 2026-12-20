@@ -1,21 +1,16 @@
 import { Server } from 'socket.io'
 import { createAdapter } from '@socket.io/redis-adapter'
 import jwt from 'jsonwebtoken'
+import mongoose from 'mongoose'
 import User from '../models/User.js'
-import Message from '../models/Message.js'
+import Room from '../models/Room.js'
 import redis from '../config/redis.js'
 
 let io
 
 export const getIO = () => io
 
-const setupSocket = (server, app) => {
-  const subClient = redis.duplicate()
-  subClient.on('error', (err) => {
-    if (err.code === 'ECONNRESET' || err.message?.includes('ECONNRESET')) return
-    console.error('Socket subClient Redis error:', err.message || err)
-  })
-
+const setupSocket = (server, app, { useRedisAdapter = true } = {}) => {
   io = new Server(server, {
     cors: {
       origin: process.env.CLIENT_URL.split(','),
@@ -25,7 +20,16 @@ const setupSocket = (server, app) => {
     transports: ['polling', 'websocket'],
   })
 
-  io.adapter(createAdapter(redis, subClient))
+  // The Redis adapter fans events out across server instances. Tests run a
+  // single in-process server, so they disable it to avoid needing real Redis.
+  if (useRedisAdapter) {
+    const subClient = redis.duplicate()
+    subClient.on('error', (err) => {
+      if (err.code === 'ECONNRESET' || err.message?.includes('ECONNRESET')) return
+      console.error('Socket subClient Redis error:', err.message || err)
+    })
+    io.adapter(createAdapter(redis, subClient))
+  }
 
   app.set('io', io)
 
@@ -55,32 +59,46 @@ const setupSocket = (server, app) => {
 
     const joinedRooms = new Set()
 
-    socket.on('join-room', (roomId) => {
-      socket.join(roomId)
-      joinedRooms.add(roomId)
-      console.log(`[Socket] ${socket.user.name} joined room ${roomId}`)
-      socket.to(roomId).emit('user-online', {
-        userId: socket.user._id,
-        name: socket.user.name,
-      })
+    // Joining a Socket.IO room is what lets a client receive that room's
+    // events, so it gets the same membership check as the REST API.
+    socket.on('join-room', async (roomId, ack) => {
+      const reply = typeof ack === 'function' ? ack : () => {}
+      try {
+        if (!mongoose.isValidObjectId(roomId)) {
+          return reply({ ok: false, error: 'Invalid room id' })
+        }
+        const isMember = await Room.exists({ _id: roomId, isActive: true, 'members.user': socket.user._id })
+        if (!isMember) {
+          return reply({ ok: false, error: 'Not a member of this room' })
+        }
+        socket.join(roomId)
+        joinedRooms.add(roomId)
+        socket.to(roomId).emit('user-online', {
+          userId: socket.user._id,
+          name: socket.user.name,
+        })
+        reply({ ok: true })
+      } catch (err) {
+        console.error('[Socket] join-room error:', err.message)
+        reply({ ok: false, error: 'Could not join room' })
+      }
     })
 
     socket.on('leave-room', (roomId) => {
+      if (!joinedRooms.has(roomId)) return
       socket.leave(roomId)
       joinedRooms.delete(roomId)
-      console.log(`[Socket] ${socket.user.name} left room ${roomId}`)
       socket.to(roomId).emit('user-offline', {
         userId: socket.user._id,
         name: socket.user.name,
       })
     })
 
-    socket.on('broadcast-message', (data) => {
-      const { roomId, message } = data
-      socket.to(roomId).emit('new-message', message)
-    })
-
+    // Typing indicators are the only events clients may send to a room. They
+    // carry no client-supplied content, and only rooms this socket joined
+    // (after the membership check) are accepted.
     socket.on('typing', (data) => {
+      if (!joinedRooms.has(data?.roomId)) return
       socket.to(data.roomId).emit('user-typing', {
         userId: socket.user._id,
         name: socket.user.name,
@@ -88,50 +106,14 @@ const setupSocket = (server, app) => {
     })
 
     socket.on('stop-typing', (data) => {
+      if (!joinedRooms.has(data?.roomId)) return
       socket.to(data.roomId).emit('user-stop-typing', {
         userId: socket.user._id,
       })
     })
 
-    // ─── Doubts ────────────────────────────────────────────────────────────
-
-    socket.on('doubt-resolved', (data) => {
-      if (!data?.roomId || !data?.doubtId) return
-      io.to(data.roomId).emit('doubt-update', {
-        doubtId: data.doubtId,
-        status: 'resolved',
-      })
-    })
-
-    // ─── Study Sessions ────────────────────────────────────────────────────
-
-    socket.on('session-started', (data) => {
-      socket.to(data.roomId).emit('session-update', data)
-    })
-
-    socket.on('session-joined', (data) => {
-      socket.to(data.roomId).emit('session-update', data)
-    })
-
-    socket.on('session-left', (data) => {
-      socket.to(data.roomId).emit('session-update', data)
-    })
-
-    socket.on('session-ended', (data) => {
-      socket.to(data.roomId).emit('session-update', data)
-    })
-
-    // ─── Files ───────────────────────────────────────────────────────────────
-
-    socket.on('new-file', (data) => {
-      if (!data?.roomId || !data?.file) return
-      socket.to(data.roomId).emit('new-file', data)
-    })
-
-    socket.on('file-deleted', (data) => {
-      if (!data?.roomId || !data?.fileId) return
-      socket.to(data.roomId).emit('file-deleted', data)
-    })
+    // Messages, doubts, sessions and files are broadcast by the REST
+    // controllers after they save to the database. Clients cannot relay them.
 
     // ─── Disconnect ────────────────────────────────────────────────────────
 

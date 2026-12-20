@@ -5,12 +5,101 @@
 @layer base {
   :root {
     color-scheme: light;
+    --bg: #FAF9F5;
+    --bg-rgb: 250 249 245;
+    --bg-alt: #F3F1EA;
+    --bg-alt-rgb: 243 241 234;
+    --surface: #EEECE3;
+    --surface-rgb: 238 236 227;
+    --surface-hover: #E6E3D8;
+    --surface-hover-rgb: 230 227 216;
+    --surface-soft: #F5F3EC;
+    --surface-soft-rgb: 245 243 236;
+    --surface-raised: #FFFFFF;
+    --surface-raised-rgb: 255 255 255;
+    --line: rgba(13,14,11,0.12);
+    --line-strong: rgba(13,14,11,0.24);
+    --ink: #0D0E0B;
+    --ink-rgb: 13 14 11;
+    --ink-muted: #4A5B4C;
+    --ink-muted-rgb: 74 91 76;
+    --ink-faint: #7D8778;
+    --ink-faint-rgb: 125 135 120;
+    --accent: #1A452F;
+    --accent-rgb: 26 69 47;
+    --accent-hover: #123524;
+    --accent-hover-rgb: 18 53 36;
+    --accent-soft: rgba(26,69,47,0.10);
+    --danger: #B32925;
+    --danger-rgb: 179 41 37;
+    --danger-hover: #93211E;
+    --danger-hover-rgb: 147 33 30;
+    --danger-soft: rgba(179,41,37,0.10);
+    --success: #427558;
+    --success-rgb: 66 117 88;
+    --success-soft: rgba(66,117,88,0.12);
+    --info: #345F7C;
+    --info-rgb: 52 95 124;
+    --info-soft: rgba(52,95,124,0.12);
     --skeleton-base: #EEECE3;
     --skeleton-highlight: #E6E3D8;
+    --scrollbar-thumb: rgba(13,14,11,0.12);
+    --scrollbar-thumb-hover: rgba(13,14,11,0.24);
+    --selection-bg: rgba(66,117,88,0.3);
+    --selection-ink: #0D0E0B;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --bg: #0F1410;
+    --bg-rgb: 15 20 16;
+    --bg-alt: #161C19;
+    --bg-alt-rgb: 22 28 25;
+    --surface: #1C211E;
+    --surface-rgb: 28 33 30;
+    --surface-hover: #252B27;
+    --surface-hover-rgb: 37 43 39;
+    --surface-soft: #1E2421;
+    --surface-soft-rgb: 30 36 33;
+    --surface-raised: #242B27;
+    --surface-raised-rgb: 36 43 39;
+    --line: rgba(250,249,245,0.12);
+    --line-strong: rgba(250,249,245,0.22);
+    --ink: #F0EDE6;
+    --ink-rgb: 240 237 230;
+    --ink-muted: #9AA89E;
+    --ink-muted-rgb: 154 168 158;
+    --ink-faint: #7A8A7E;
+    --ink-faint-rgb: 122 138 126;
+    --accent: #2D6A4F;
+    --accent-rgb: 45 106 79;
+    --accent-hover: #3A8560;
+    --accent-hover-rgb: 58 133 96;
+    --accent-soft: rgba(45,106,79,0.18);
+    --danger: #E85D5A;
+    --danger-rgb: 232 93 90;
+    --danger-hover: #D44A47;
+    --danger-hover-rgb: 212 74 71;
+    --danger-soft: rgba(232,93,90,0.14);
+    --success: #5BA87A;
+    --success-rgb: 91 168 122;
+    --success-soft: rgba(91,168,122,0.16);
+    --info: #5B8DB0;
+    --info-rgb: 91 141 176;
+    --info-soft: rgba(91,141,176,0.16);
+    --skeleton-base: #1C211E;
+    --skeleton-highlight: #252B27;
+    --scrollbar-thumb: rgba(250,249,245,0.12);
+    --scrollbar-thumb-hover: rgba(250,249,245,0.22);
+    --selection-bg: rgba(91,168,122,0.35);
+    --selection-ink: #F0EDE6;
   }
 
   html {
     color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
@@ -18,8 +107,14 @@
     background:
       radial-gradient(1000px 480px at 50% -10%, rgba(66, 117, 88, 0.07), transparent 60%),
       radial-gradient(900px 420px at 88% 6%, rgba(26, 69, 47, 0.05), transparent 55%),
-      #FAF9F5;
+      var(--bg);
     background-attachment: fixed;
+  }
+  html.dark body {
+    background:
+      radial-gradient(1000px 480px at 50% -10%, rgba(91, 168, 122, 0.08), transparent 60%),
+      radial-gradient(900px 420px at 88% 6%, rgba(45, 106, 79, 0.10), transparent 55%),
+      var(--bg);
   }
 
   h1,
@@ -37,8 +132,8 @@
   }
 
   ::selection {
-    background: rgba(66, 117, 88, 0.3);
-    color: #0D0E0B;
+    background: var(--selection-bg);
+    color: var(--selection-ink);
   }
 
   *::-webkit-scrollbar {
@@ -49,13 +144,13 @@
     background: transparent;
   }
   *::-webkit-scrollbar-thumb {
-    background: rgba(13, 14, 11, 0.12);
+    background: var(--scrollbar-thumb);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background: rgba(13, 14, 11, 0.24);
+    background: var(--scrollbar-thumb-hover);
     background-clip: padding-box;
   }
 }
@@ -72,10 +167,10 @@
     @apply p-5;
   }
   .card-edge {
-    box-shadow: 0 0 0 1px rgba(13, 14, 11, 0.05);
+    box-shadow: 0 0 0 1px var(--line);
   }
   .ruled-paper {
-    background-image: linear-gradient(rgba(13, 14, 11, 0.06) 1px, transparent 1px);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px);
     background-size: 100% 2rem;
   }
 
@@ -89,7 +184,7 @@
   }
   .btn-secondary {
     @apply btn border border-line text-ink hover:bg-surface-soft;
-    background-color: #FFFFFF;
+    background-color: var(--surface-raised);
   }
   .btn-ghost {
     @apply btn text-ink-muted hover:bg-ink/5 hover:text-ink;
@@ -108,8 +203,8 @@
   .input {
     @apply w-full rounded-sm border border-line px-4 py-2.5 text-sm text-ink outline-none transition
       placeholder:text-ink-faint focus:border-accent/60 focus:ring-2 focus:ring-accent/20;
-    background-color: #FFFFFF;
-    caret-color: #1A452F;
+    background-color: var(--surface-raised);
+    caret-color: var(--accent);
   }
   .input-sm {
     @apply px-3 py-2;
@@ -174,10 +269,11 @@
    Forces the old components written for a light theme into the
    analogue palette. These rules are being removed page by page as
    components are converted to the new semantic tokens above.
+   In dark mode, they are remapped to dark palette.
    ══════════════════════════════════════════════════════════════ */
 @layer components {
   .app-shell .bg-white {
-    background-color: #FFFFFF !important;
+    background-color: var(--surface-raised) !important;
   }
 
   .app-shell .bg-gray-50,
@@ -187,7 +283,7 @@
   .app-shell .bg-green-50,
   .app-shell .bg-red-50,
   .app-shell .bg-yellow-50 {
-    background-color: #F3F1EA !important;
+    background-color: var(--bg-alt) !important;
   }
 
   .app-shell .bg-gray-200,
@@ -196,25 +292,25 @@
   .app-shell .bg-green-100,
   .app-shell .bg-red-100,
   .app-shell .bg-yellow-100 {
-    background-color: #E7E4DA !important;
+    background-color: var(--surface-hover) !important;
   }
 
   .app-shell .text-gray-400,
   .app-shell .text-slate-400,
   .app-shell .text-stone-400 {
-    color: #8A9087 !important;
+    color: var(--ink-faint) !important;
   }
 
   .app-shell .text-gray-500,
   .app-shell .text-slate-500,
   .app-shell .text-stone-500 {
-    color: #6B756C !important;
+    color: var(--ink-muted) !important;
   }
 
   .app-shell .text-gray-600,
   .app-shell .text-slate-600,
   .app-shell .text-stone-600 {
-    color: #4A5B4C !important;
+    color: var(--ink-muted) !important;
   }
 
   .app-shell .text-gray-700,
@@ -226,7 +322,7 @@
   .app-shell .text-stone-700,
   .app-shell .text-stone-800,
   .app-shell .text-stone-900 {
-    color: #0D0E0B !important;
+    color: var(--ink) !important;
   }
 
   .app-shell [class~="border"],
@@ -239,18 +335,28 @@
   .app-shell .border-green-100,
   .app-shell .border-red-100,
   .app-shell .border-yellow-100 {
-    border-color: rgba(13, 14, 11, 0.12) !important;
+    border-color: var(--line) !important;
   }
 
   .app-shell .shadow-sm {
-    box-shadow: 0 1px 2px rgba(13, 14, 11, 0.05) !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15) !important;
+  }
+
+  html.dark .app-shell .shadow-sm {
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4) !important;
   }
 
   .app-shell .shadow,
   .app-shell .shadow-md,
   .app-shell .shadow-lg,
   .app-shell .shadow-xl {
-    box-shadow: 0 1px 2px rgba(13, 14, 11, 0.06), 0 8px 24px rgba(13, 14, 11, 0.06) !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.12) !important;
+  }
+  html.dark .app-shell .shadow,
+  html.dark .app-shell .shadow-md,
+  html.dark .app-shell .shadow-lg,
+  html.dark .app-shell .shadow-xl {
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.5) !important;
   }
 
   .app-shell .bg-indigo-600,
@@ -262,8 +368,8 @@
   .app-shell .bg-teal-600,
   .app-shell .bg-green-600,
   .app-shell .bg-green-700 {
-    background-color: #1A452F !important;
-    color: #FAF9F5 !important;
+    background-color: var(--accent) !important;
+    color: var(--bg) !important;
   }
 
   .app-shell .hover\:bg-indigo-700:hover,
@@ -271,7 +377,7 @@
   .app-shell .hover\:bg-teal-500:hover,
   .app-shell .hover\:bg-teal-600:hover,
   .app-shell .hover\:bg-green-700:hover {
-    background-color: #123524 !important;
+    background-color: var(--accent-hover) !important;
   }
 
   .app-shell .text-indigo-600,
@@ -283,7 +389,7 @@
   .app-shell .text-teal-300,
   .app-shell .text-teal-200,
   .app-shell .text-green-600 {
-    color: #1A452F !important;
+    color: var(--accent) !important;
   }
 
   .app-shell .border-indigo-600,
@@ -292,7 +398,7 @@
   .app-shell .border-purple-700,
   .app-shell .border-teal-400,
   .app-shell .border-teal-500 {
-    border-color: #1A452F !important;
+    border-color: var(--accent) !important;
   }
 
   .app-shell .hover\:text-indigo-600:hover,
@@ -304,19 +410,19 @@
   .app-shell .hover\:text-amber-400:hover,
   .app-shell .hover\:text-amber-500:hover,
   .app-shell .hover\:text-green-600:hover {
-    color: #1A452F !important;
+    color: var(--accent) !important;
   }
 
   .app-shell .hover\:border-indigo-300:hover,
   .app-shell .hover\:border-teal-400\/30:hover,
   .app-shell .hover\:border-amber-400\/20:hover,
   .app-shell .hover\:border-amber-400\/40:hover {
-    border-color: rgba(66, 117, 88, 0.3) !important;
+    border-color: var(--accent) !important;
   }
 
   .app-shell .bg-teal-500\/10,
   .app-shell .bg-teal-500\/20 {
-    background-color: rgba(66, 117, 88, 0.1) !important;
+    background-color: var(--accent-soft) !important;
   }
 
   .app-shell .ring-teal-500\/20,
@@ -326,60 +432,60 @@
   .app-shell .focus\:ring-indigo-400:focus,
   .app-shell .focus\:ring-purple-400:focus,
   .app-shell .focus\:ring-purple-300:focus {
-    --tw-ring-color: rgba(66, 117, 88, 0.2) !important;
+    --tw-ring-color: var(--accent-soft) !important;
   }
 
   .app-shell .border-teal-400\/60,
   .app-shell .focus\:border-teal-400\/60:focus {
-    border-color: rgba(66, 117, 88, 0.6) !important;
+    border-color: var(--accent) !important;
   }
 
   .app-shell .shadow-teal-500\/20 {
-    --tw-shadow-color: rgba(66, 117, 88, 0.15) !important;
+    --tw-shadow-color: var(--accent-soft) !important;
   }
 
   .app-shell .accent-purple-600,
   .app-shell .accent-indigo-400 {
-    accent-color: #1A452F !important;
+    accent-color: var(--accent) !important;
   }
 
-  /* Opacity-based utilities that were tuned for a dark theme */
+  /* Opacity-based utilities */
   .app-shell .bg-white\/5 {
-    background-color: rgba(13, 14, 11, 0.05) !important;
+    background-color: color-mix(in srgb, var(--ink) 5%, transparent) !important;
   }
   .app-shell .bg-white\/10 {
-    background-color: rgba(13, 14, 11, 0.08) !important;
+    background-color: color-mix(in srgb, var(--ink) 8%, transparent) !important;
   }
   .app-shell .bg-white\/20 {
-    background-color: rgba(13, 14, 11, 0.12) !important;
+    background-color: color-mix(in srgb, var(--ink) 12%, transparent) !important;
   }
   .app-shell .hover\:bg-white\/5:hover {
-    background-color: rgba(13, 14, 11, 0.05) !important;
+    background-color: color-mix(in srgb, var(--ink) 5%, transparent) !important;
   }
   .app-shell .hover\:bg-white\/10:hover {
-    background-color: rgba(13, 14, 11, 0.08) !important;
+    background-color: color-mix(in srgb, var(--ink) 8%, transparent) !important;
   }
   .app-shell .hover\:bg-white\/20:hover {
-    background-color: rgba(13, 14, 11, 0.12) !important;
+    background-color: color-mix(in srgb, var(--ink) 12%, transparent) !important;
   }
   .app-shell .border-white\/10 {
-    border-color: rgba(13, 14, 11, 0.10) !important;
+    border-color: color-mix(in srgb, var(--ink) 10%, transparent) !important;
   }
   .app-shell .bg-bg\/10 {
-    background-color: rgba(66, 117, 88, 0.08) !important;
+    background-color: var(--accent-soft) !important;
   }
   .app-shell .text-bg\/60 {
-    color: rgba(13, 14, 11, 0.6) !important;
+    color: color-mix(in srgb, var(--bg) 60%, transparent) !important;
   }
   .app-shell .hover\:text-bg:hover {
-    color: #0D0E0B !important;
+    color: var(--bg) !important;
   }
   .app-shell .hover\:text-white:hover,
   .app-shell .text-stone-200 {
-    color: #0D0E0B !important;
+    color: var(--ink) !important;
   }
   .app-shell .bg-black\/20 {
-    background-color: rgba(13, 14, 11, 0.08) !important;
+    background-color: color-mix(in srgb, var(--ink) 8%, transparent) !important;
   }
 
   /* Legacy inputs — excluded once a component uses `.input` */
@@ -387,19 +493,19 @@
   .app-shell select:not(.input),
   .app-shell textarea:not(.input) {
     @apply rounded-sm border border-line text-ink outline-none transition;
-    background-color: #FFFFFF;
-    caret-color: #1A452F;
+    background-color: var(--surface-raised);
+    caret-color: var(--accent);
   }
   .app-shell input:not(.input)::placeholder,
   .app-shell textarea:not(.input)::placeholder {
-    color: #7D8778;
+    color: var(--ink-faint);
   }
   .app-shell input:not(.input):focus,
   .app-shell select:not(.input):focus,
   .app-shell textarea:not(.input):focus {
-    border-color: rgba(66, 117, 88, 0.6) !important;
-    --tw-ring-color: rgba(66, 117, 88, 0.2) !important;
-    box-shadow: 0 0 0 2px rgba(66, 117, 88, 0.2) !important;
+    border-color: var(--accent) !important;
+    --tw-ring-color: var(--accent-soft) !important;
+    box-shadow: 0 0 0 2px var(--accent-soft) !important;
   }
 
   /* Legacy surfaces */
@@ -408,7 +514,7 @@
   }
   .surface-soft {
     @apply border border-line shadow-card;
-    background-color: #FFFFFF;
+    background-color: var(--surface-raised);
   }
 
   /* Legacy buttons */
@@ -417,7 +523,7 @@
   }
   .button-secondary {
     @apply btn border border-line text-ink hover:bg-surface-soft;
-    background-color: #FFFFFF;
+    background-color: var(--surface-raised);
   }
 
   .badge-soft {

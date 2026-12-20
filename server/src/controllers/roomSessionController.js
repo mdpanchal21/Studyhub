@@ -63,6 +63,7 @@ export const startSession = async (req, res) => {
       io.to(req.params.roomId).emit('session-toast', {
         type: 'started', userName: req.user.name,
       })
+      io.to(req.params.roomId).emit('session-update', { roomId: req.params.roomId, session: populated })
     }
 
     res.status(201).json({ session: populated })
@@ -106,6 +107,7 @@ export const joinSession = async (req, res) => {
 
     const io = req.app.get('io')
     if (io) {
+      io.to(req.params.roomId).emit('session-update', { roomId: req.params.roomId, session: populated })
       // Only notify admins when a member joins a session
       const room = await Room.findById(req.params.roomId)
       const adminMembers = room.members.filter((m) => m.role === 'admin')
@@ -153,6 +155,12 @@ export const leaveSession = async (req, res) => {
       .populate('members.user', 'name email avatar')
 
     const io = req.app.get('io')
+    io?.to(req.params.roomId).emit(
+      'session-update',
+      lastMember
+        ? { roomId: req.params.roomId, action: 'ended' }
+        : { roomId: req.params.roomId, session: populated }
+    )
     if (io && !lastMember) {
       // Only notify admins when a member leaves a session
       const room = await Room.findById(req.params.roomId)
@@ -198,6 +206,7 @@ export const endSession = async (req, res) => {
       io.to(req.params.roomId).emit('session-toast', {
         type: 'ended', userName: req.user.name,
       })
+      io.to(req.params.roomId).emit('session-update', { roomId: req.params.roomId, action: 'ended' })
     }
 
     res.json({ message: 'Session ended' })

@@ -22,6 +22,7 @@ export default function DoubtForm({ onSubmit }) {
         className="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-400"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
+        maxLength={200}
         required
       />
       <textarea
@@ -30,6 +31,7 @@ export default function DoubtForm({ onSubmit }) {
         rows={3}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
+        maxLength={5000}
       />
       <button
         type="submit"

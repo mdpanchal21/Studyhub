@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
+import { AI_SYSTEM_INSTRUCTION } from '../utils/prompts.js'
 
 let genAI = null
 
@@ -13,7 +14,10 @@ export const getAIResponse = async (prompt) => {
     return { text: 'AI not configured. Set GEMINI_API_KEY in .env' }
   }
   try {
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
+    const model = genAI.getGenerativeModel({
+      model: 'gemini-2.5-flash',
+      systemInstruction: AI_SYSTEM_INSTRUCTION,
+    })
     const result = await model.generateContent(prompt)
     return { text: result.response.text() }
   } catch (error) {
@@ -29,6 +33,7 @@ export const getAIResponseStructured = async (prompt, schema) => {
   try {
     const model = genAI.getGenerativeModel({
       model: 'gemini-2.5-flash',
+      systemInstruction: AI_SYSTEM_INSTRUCTION,
       generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: schema,
@@ -48,7 +53,10 @@ export const getAIResponseStream = async (prompt, onChunk) => {
     throw new Error('AI not configured. Set GEMINI_API_KEY in .env')
   }
   try {
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
+    const model = genAI.getGenerativeModel({
+      model: 'gemini-2.5-flash',
+      systemInstruction: AI_SYSTEM_INSTRUCTION,
+    })
     const result = await model.generateContentStream(prompt)
     let fullText = ''
     for await (const chunk of result.stream) {

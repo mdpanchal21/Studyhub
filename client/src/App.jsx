@@ -11,6 +11,8 @@ import Roadmap from './pages/Roadmap'
 import Flashcards from './pages/Flashcards'
 import Profile from './pages/Profile'
 import JoinByLink from './pages/JoinByLink'
+import VerifyEmail from './pages/VerifyEmail'
+import ResetPassword from './pages/ResetPassword'
 import Loading from './components/common/Loading'
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -50,6 +52,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="*" element={<Navigate to="/auth" replace />} />
         </Routes>
       )}

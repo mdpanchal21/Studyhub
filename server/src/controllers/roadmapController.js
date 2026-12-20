@@ -1,6 +1,7 @@
 import Roadmap from '../models/Roadmap.js'
 import { getAIResponse, getAIResponseStream } from '../config/ai.js'
 import { logActivity } from '../utils/activity.js'
+import { buildRoadmapPrompt } from '../utils/prompts.js'
 
 const parseList = (value) => {
   if (!value) return []
@@ -129,32 +130,15 @@ export const generateRoadmapStream = async (req, res) => {
     const normalizedKnownTopics = Array.isArray(knownTopics) ? knownTopics : parseList(knownTopics)
     const normalizedWeakTopics = Array.isArray(weakTopics) ? weakTopics : parseList(weakTopics)
 
-    const prompt = `You are creating a personal AI study roadmap for a fresher preparing for interviews.
-Return ONLY valid JSON in this shape:
-{
-  "title": "string",
-  "summary": "string",
-  "plan": [
-    {
-      "weekNumber": 1,
-      "theme": "string",
-      "focus": "string",
-      "tasks": [
-        { "day": "Monday", "title": "string", "details": "string" }
-      ]
-    }
-  ]
-}
-
-User goal: ${targetRole}
-Current level: ${currentLevel}
-Hours per day: ${hoursPerDay}
-Duration in weeks: ${durationWeeks}
-Target date: ${targetDate || 'not provided'}
-Known topics: ${normalizedKnownTopics.join(', ') || 'none'}
-Weak topics: ${normalizedWeakTopics.join(', ') || 'none'}
-
-Make the roadmap practical, beginner-friendly, and interview-focused.`
+    const prompt = buildRoadmapPrompt({
+      targetRole,
+      currentLevel,
+      hoursPerDay,
+      durationWeeks,
+      targetDate,
+      knownTopics: normalizedKnownTopics,
+      weakTopics: normalizedWeakTopics,
+    })
 
     res.setHeader('Content-Type', 'text/event-stream')
     res.setHeader('Cache-Control', 'no-cache')
@@ -266,32 +250,15 @@ export const createRoadmap = async (req, res) => {
     const normalizedKnownTopics = Array.isArray(knownTopics) ? knownTopics : parseList(knownTopics)
     const normalizedWeakTopics = Array.isArray(weakTopics) ? weakTopics : parseList(weakTopics)
 
-    const prompt = `You are creating a personal AI study roadmap for a fresher preparing for interviews.
-Return ONLY valid JSON in this shape:
-{
-  "title": "string",
-  "summary": "string",
-  "plan": [
-    {
-      "weekNumber": 1,
-      "theme": "string",
-      "focus": "string",
-      "tasks": [
-        { "day": "Monday", "title": "string", "details": "string" }
-      ]
-    }
-  ]
-}
-
-User goal: ${targetRole}
-Current level: ${currentLevel}
-Hours per day: ${hoursPerDay}
-Duration in weeks: ${durationWeeks}
-Target date: ${targetDate || 'not provided'}
-Known topics: ${normalizedKnownTopics.join(', ') || 'none'}
-Weak topics: ${normalizedWeakTopics.join(', ') || 'none'}
-
-Make the roadmap practical, beginner-friendly, and interview-focused.`
+    const prompt = buildRoadmapPrompt({
+      targetRole,
+      currentLevel,
+      hoursPerDay,
+      durationWeeks,
+      targetDate,
+      knownTopics: normalizedKnownTopics,
+      weakTopics: normalizedWeakTopics,
+    })
 
     const result = await getAIResponse(prompt)
     const aiText = result.text || ''
